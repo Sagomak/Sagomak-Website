@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Playfair_Display } from "next/font/google";
+import { DM_Mono, DM_Sans, Playfair_Display } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AgentationToolbar } from "@/components/AgentationToolbar";
 import { JsonLd } from "@/components/JsonLd";
@@ -7,7 +7,7 @@ import { organizationSchema } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const sans = Geist({
+const sans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -17,6 +17,15 @@ const serif = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-serif",
   weight: ["400", "600", "700"],
+  display: "swap",
+});
+
+/* Labels and counters, as on version 1 of leonardoferhati.com. DM Mono needs
+   explicit weights. */
+const mono = DM_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -45,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-canvas text-ink font-sans antialiased">
         {/* Studio identity, on every page. Kept to what is verifiable: name,
             url, logo, description, LinkedIn. No legal entity, address or

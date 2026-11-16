@@ -80,7 +80,7 @@ function SeriesCard({ series }: { series: BlogSeries }) {
     <Link
       href={seriesPath(series)}
       className={[
-        "card-edge group block h-full rounded-2xl px-6 py-5",
+        "card-edge group block h-full rounded-[14px] px-6 py-5",
         featured ? "bg-ink hover:bg-ink/90" : "bg-surface",
       ].join(" ")}
     >

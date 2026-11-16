@@ -29,7 +29,7 @@ const LINK_ACTIVE = "font-medium text-ink after:bg-ink";
    with the cards' hard edge, scaled down (3px offset for a 40px control). */
 const CONTACT =
   "ml-1 inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-surface px-3.5 sm:px-4 font-medium text-ink " +
-  "shadow-[3px_3px_0_0_theme(colors.ink)] transition duration-200 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_theme(colors.ink)] " +
+  "shadow-[3px_3px_0_0_theme(colors.ink.DEFAULT)] transition duration-200 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_theme(colors.ink.DEFAULT)] " +
   "motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 " +
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 

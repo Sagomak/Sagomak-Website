@@ -20,12 +20,12 @@ export const OG_CONTENT_TYPE = "image/png";
 
 /** Site palette, repeated here because Satori has no access to Tailwind. */
 export const OG_COLORS = {
-  canvas: "#0B1424",
-  ink: "#F7F4ED",
-  muted: "#C3CDD8",
-  rule: "#273952",
-  wisp: "#5F78FF",
-  surface: "#FFFEFB",
+  canvas: "#0A0F1E",
+  ink: "#F7F5F0",
+  muted: "#C8D0E0",
+  rule: "#2E3F5C",
+  wisp: "#E8A020",
+  surface: "#FFFFFF",
 };
 
 /**

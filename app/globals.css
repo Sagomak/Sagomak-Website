@@ -3,17 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #f8fafc;
+  /* Version 1 of leonardoferhati.com: ink on technical paper, amber accent. */
+  --canvas: #f7f5f0; /* parchment */
+  --canvas-dark: #edeae3;
   --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --rule: #dde7f4;
-  --wisp: #dbeafe;
-  --midnight: #0f172a;
-  --sagomak-blue: #2563eb;
-  --sagomak-mint: #60a5fa;
-  --sagomak-coral: #1d4ed8;
-  --sagomak-paper: #f8fafc;
+  --ink: #0a0f1e;
+  --ink-mid: #2e3f5c;
+  --muted: #4a5c7a;
+  --rule: #e2ddd3;
+  --wisp: #faeeca;
+  --midnight: #05090f;
+  --amber: #e8a020;
+  --amber-dim: #cc8010;
+  --amber-text: #955708; /* amber for text on light surfaces, 5.3:1 */
+  --success-text: #0e7a45;
+  --border: rgba(10, 15, 30, 0.1);
+  --border-strong: rgba(10, 15, 30, 0.2);
   --nav-h: 4rem; /* the fixed header is h-16 at every breakpoint */
   --reveal-rise: 20px; /* how far .reveal lifts as it fades in */
 }
@@ -42,7 +47,7 @@ html {
 }
 
 ::selection {
-  background: rgba(37, 99, 235, 0.24);
+  background: rgba(232, 160, 32, 0.2);
   color: var(--ink);
 }
 
@@ -55,52 +60,24 @@ html {
   height: 22%;
   background: linear-gradient(
     to bottom,
-    rgba(248, 250, 252, 0) 0%,
-    rgba(248, 250, 252, 0.72) 55%,
+    rgba(247, 245, 240, 0) 0%,
+    rgba(247, 245, 240, 0.72) 55%,
     var(--canvas) 100%
   );
 }
 
 .ribbons-about {
   background:
-    radial-gradient(ellipse 70% 40% at 10% 30%, rgba(37, 99, 235, 0.13) 0%, transparent 65%),
-    radial-gradient(ellipse 80% 35% at 90% 90%, rgba(96, 165, 250, 0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 40% at 10% 30%, rgba(232, 160, 32, 0.1) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 35% at 90% 90%, rgba(245, 217, 138, 0.28) 0%, transparent 60%),
     var(--canvas);
 }
 
-/* Sagomak's hero has a constellation field behind a literal mosaic of app
-   tiles. The grid is intentionally low-contrast: it creates depth without
-   competing with the headline or the particle connections. */
-.sagomak-hero {
-  background-color: var(--midnight);
-  background-image:
-    linear-gradient(rgba(195, 205, 216, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(195, 205, 216, 0.055) 1px, transparent 1px),
-    radial-gradient(circle at 76% 22%, rgba(95, 120, 255, 0.20), transparent 32%),
-    radial-gradient(circle at 18% 86%, rgba(159, 214, 193, 0.12), transparent 34%);
-  background-size: 42px 42px, 42px 42px, auto, auto;
-}
-
-.sagomak-particles {
-  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 84%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 84%, transparent);
-}
-
-.sagomak-mosaic::after {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent 42%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: inherit;
-  content: "";
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-}
-
-/* The landing page has one visual event: Aurora. It occupies the entire
-   viewport, while the unboxed statement remains readable on the snow canvas. */
+/* The landing page has one visual event: the particle cloud. It fills the
+   viewport, and a soft paper glow keeps the statement readable over it. */
 .sagomak-aurora {
   background:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.46), transparent 52%),
+    radial-gradient(ellipse 55% 45% at 50% 50%, rgba(247, 245, 240, 0.92), rgba(247, 245, 240, 0.4) 60%, transparent 80%),
     var(--canvas);
 }
 
@@ -211,10 +188,10 @@ html {
    edge itself stays. */
 @layer components {
   .card-edge {
-    @apply border-2 border-ink shadow-[5px_5px_0_0_theme(colors.ink)] transition duration-200;
+    @apply border-2 border-ink shadow-[6px_6px_0_0_theme(colors.ink.DEFAULT)] transition duration-200;
   }
   .card-edge:hover {
-    @apply -translate-x-0.5 -translate-y-0.5 shadow-[7px_7px_0_0_theme(colors.ink)];
+    @apply -translate-x-0.5 -translate-y-0.5 shadow-[8px_8px_0_0_theme(colors.ink.DEFAULT)];
   }
   @media (prefers-reduced-motion: reduce) {
     .card-edge,
@@ -302,4 +279,208 @@ html {
    canvas. Nothing on this page scrolls, so the root is not allowed to. */
 html:has(.home-screen) {
   overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   Version 1 primitives
+   ---------------------------------------------------------------------------
+   Carried over from version 1 of leonardoferhati.com so Sagomak reads as the
+   same family: mono labels in text-safe amber, a section header that runs a
+   hairline to the right edge, the ink card, the live badge, and square-ish
+   buttons in ink, amber and outline. */
+@layer components {
+  /* Monospaced label, e.g. "Work" above a section title */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--amber-text);
+  }
+
+  /* Section header: label + title on the left, a hairline to the edge */
+  .section-rule {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+  }
+  .section-rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    color: var(--ink);
+  }
+
+  /* Ink card: white surface, ink outline, hard offset shadow */
+  .card-ink {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  a.card-ink {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  a.card-ink:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  a.card-ink:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  /* Live badge: ink outline, 2px hard shadow, green fill, breathing dot.
+     The word carries the meaning, not the colour. */
+  .badge-live,
+  .badge-soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.1875rem 0.6875rem 0.1875rem 0.5625rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .badge-live {
+    background: #ddf4e6;
+    color: #0b5e35; /* 6.8:1 on the fill */
+  }
+  .badge-soon {
+    background: #faeeca;
+    color: var(--amber-text); /* 4.9:1 on the fill */
+  }
+  .badge-dot {
+    position: relative;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  .badge-live .badge-dot {
+    background: #16a05c;
+  }
+  .badge-live .badge-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: badge-live-pulse 2s ease-out infinite;
+  }
+
+  /* Buttons */
+  .btn-ink,
+  .btn-amber,
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+    border-radius: 2px;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+  .btn-ink:hover {
+    background: #cc8010;
+    color: var(--ink);
+  }
+  .btn-amber {
+    background: #cc8010;
+    color: var(--ink);
+  }
+  .btn-amber:hover {
+    background: var(--amber);
+  }
+  .btn-outline {
+    border: 1px solid #c8d0e0;
+    color: var(--ink-mid);
+  }
+  .btn-outline:hover {
+    border-color: var(--amber);
+    color: var(--amber-text);
+  }
+  .btn-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Text link with an arrow that opens up on hover */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--amber-text);
+    transition: gap 0.2s ease;
+  }
+  .link-arrow:hover {
+    gap: 0.625rem;
+  }
+
+  /* Mono stat strip, like version 1's titles card */
+  .stat-strip {
+    display: inline-flex;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(4px);
+  }
+  .stat-strip > * + * {
+    border-left: 1px solid var(--ink);
+  }
+}
+
+/* Hero entrance: pure CSS so the content paints before hydration */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+.reveal-up {
+  animation: reveal-up 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes badge-live-pulse {
+  from { transform: scale(1); opacity: 0.6; }
+  to   { transform: scale(2.6); opacity: 0; }
+}
+
+:focus-visible {
+  outline-color: var(--amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up,
+  .badge-live .badge-dot::after {
+    animation: none;
+  }
+  a.card-ink:hover,
+  a.card-ink:active {
+    transform: none;
+  }
 }

@@ -6,7 +6,6 @@ import {
   splitIconLetterName,
   type Product,
 } from "@/lib/products";
-import { IconBloom } from "./IconBloom";
 import styles from "./ProductCard.module.css";
 
 function AppStoreBadge() {
@@ -44,118 +43,94 @@ export function ProductCard({ product }: { product: Product }) {
   const storeUrl = appStoreUrl(product);
   const wordmark = splitIconLetterName(product);
 
+  /* Version 1's ink card: white, 2px ink outline, 6px hard shadow, the status
+     pinned to the top-right corner and the icon framed in ink. */
   return (
-    <div className={styles.scene}>
-      <article
-        id={productAnchorId(product)}
-        /* Focusable only programmatically: a hash jump leaves focus on <body>
-           unless the target can take it, so a keyboard user would land visually
-           on the card but keep tabbing from the hero. -1 keeps it out of the
-           tab order while letting the fragment move focus here. */
-        tabIndex={-1}
-        className={`group relative h-full flex flex-col rounded-2xl bg-surface border border-rule p-6 ${styles.card}`}
-      >
-        <span className={styles.sheen} aria-hidden />
+    <article
+      id={productAnchorId(product)}
+      /* Focusable only programmatically: a hash jump leaves focus on <body>
+         unless the target can take it. -1 keeps it out of the tab order while
+         letting the fragment move focus here. */
+      tabIndex={-1}
+      className="card-ink relative flex h-full flex-col p-6 outline-none"
+    >
+      <StatusBadge status={product.status} className="absolute right-4 top-4" />
 
-        <div className={`flex items-start justify-between ${styles.layerGroup}`}>
-          {/* The Z lift and the lens's own rotate must sit on separate
-              elements — both set `transform`, so sharing one element makes
-              them clobber each other. */}
-          <div className={`size-16 flex-none ${styles.layerIcon} ${styles.iconSlot}`}>
-            <IconBloom
-              src={product.iconSrc}
-              alt={`${product.name} app icon`}
-              size={64}
-              iconSize={36}
-              hoverEffects={false}
-            />
-          </div>
-          <StatusBadge status={product.status} className={styles.layerBadge} />
-        </div>
+      <Image
+        src={product.iconSrc}
+        alt={`${product.name} app icon`}
+        width={64}
+        height={64}
+        className="size-16 flex-none rounded-[14px] border-2 border-ink object-cover"
+      />
 
-        <div className={`mt-5 flex-grow ${styles.layerGroup}`}>
-          <h3
-            className={`font-serif text-2xl font-semibold tracking-wordmark text-ink ${styles.layerName}`}
-          >
-            {wordmark ? (
-              <>
-                {/* The heading reads as one word only to someone looking at
-                    it. This is the whole name, said once, for everyone
-                    else. */}
-                <span className="sr-only">{product.name}</span>
-                <span aria-hidden>
-                  {/* alt is never announced under aria-hidden. It is here so
-                      that a heading whose image fails still spells the name
-                      rather than losing its first letter. */}
-                  <span className={styles.wordmarkFused}>
-                    {/* The brackets are typed Playfair, not part of the
-                        artwork, so they pick up the heading's size and weight
-                        and sit on its baseline without being told to. Written
-                        as literals rather than as JSX text so that no amount
-                        of reformatting can slip a space in beside the E. */}
-                    {"("}
-                    <Image
-                      src={wordmark.src}
-                      alt={wordmark.letter}
-                      width={413}
-                      height={512}
-                      className={styles.wordmarkIcon}
-                    />
-                    {`)${wordmark.fused}`}
-                  </span>
-                  {wordmark.rest}
+      <div className="mt-5 flex-grow">
+        <h3 className="font-serif text-2xl font-semibold tracking-wordmark text-ink">
+          {wordmark ? (
+            <>
+              {/* The heading reads as one word only to someone looking at it.
+                  This is the whole name, said once, for everyone else. */}
+              <span className="sr-only">{product.name}</span>
+              <span aria-hidden>
+                <span className={styles.wordmarkFused}>
+                  {"("}
+                  <Image
+                    src={wordmark.src}
+                    alt={wordmark.letter}
+                    width={413}
+                    height={512}
+                    className={styles.wordmarkIcon}
+                  />
+                  {`)${wordmark.fused}`}
                 </span>
-              </>
-            ) : (
-              product.name
-            )}
-          </h3>
-          <p
-            className={`mt-1.5 font-sans text-sm text-muted leading-relaxed ${styles.layerTagline}`}
-          >
-            {product.tagline}
-          </p>
-        </div>
-
-        <div
-          className={`mt-6 pt-5 flex flex-wrap items-center gap-2 border-t border-rule ${styles.layerActions}`}
-        >
-          {isAvailable ? (
-            <a
-              href={storeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-medium text-white transition hover:bg-black ${styles.actionBtn}`}
-            >
-              <AppStoreBadge />
-              Download
-            </a>
+                {wordmark.rest}
+              </span>
+            </>
           ) : (
-            <button
-              type="button"
-              disabled
-              aria-label={`${product.name}: coming soon to the App Store`}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-[13px] font-medium text-white opacity-60 cursor-not-allowed ${styles.actionBtn}`}
-            >
-              <AppStoreBadge />
-              Soon
-            </button>
+            product.name
           )}
+        </h3>
+        <p className="mt-1.5 font-mono text-[13px] leading-relaxed text-amber-deep">
+          {product.tagline}
+        </p>
+      </div>
 
-          {product.siteUrl && (
-            <a
-              href={product.siteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ink bg-surface px-4 text-[13px] font-medium text-ink hover:bg-ink hover:text-white transition ${styles.actionBtn}`}
-            >
-              Visit site
-              <ExternalIcon />
-            </a>
-          )}
-        </div>
-      </article>
-    </div>
+      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-rule pt-5">
+        {isAvailable ? (
+          <a
+            href={storeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-amber"
+          >
+            <AppStoreBadge />
+            Download
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-label={`${product.name}: coming soon to the App Store`}
+            className="btn-outline btn-disabled"
+          >
+            <AppStoreBadge />
+            Soon
+          </button>
+        )}
+
+        {product.siteUrl && (
+          <a
+            href={product.siteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-outline"
+          >
+            Visit site
+            <ExternalIcon />
+          </a>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -166,19 +141,14 @@ function StatusBadge({
   status: Product["status"];
   className?: string;
 }) {
-  if (status === "AVAILABLE") {
-    return (
-      <span className={`inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 font-sans text-[10px] font-medium uppercase tracking-eyebrow text-white ${className}`}>
-        <span className="size-1.5 rounded-full bg-white" />
-        Available
-      </span>
-    );
-  }
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-muted bg-transparent px-2.5 py-1 font-sans text-[10px] font-medium uppercase tracking-eyebrow text-muted ${className}`}
-    >
-      <span className="size-1.5 rounded-full bg-muted" />
+  return status === "AVAILABLE" ? (
+    <span className={`badge-live ${className}`}>
+      <span className="badge-dot" aria-hidden />
+      Available
+    </span>
+  ) : (
+    <span className={`badge-soon ${className}`}>
+      <span className="badge-dot" aria-hidden />
       Coming soon
     </span>
   );

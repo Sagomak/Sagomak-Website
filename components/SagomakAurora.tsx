@@ -2,6 +2,8 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import Link from "next/link";
+
+import { allProducts, suites } from "@/lib/products";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 
@@ -34,14 +36,16 @@ const vertexShader = /* glsl */ `
       (aBand - 1.0) * 1.9 + sin(phase * 0.7 + sin(uTime * 0.029 + x * 0.05) * 0.6) * 0.88
     );
 
-    vec3 cobalt = vec3(0.114, 0.306, 0.847);
-    vec3 electric = vec3(0.145, 0.388, 0.922);
-    vec3 sky = vec3(0.376, 0.647, 0.980);
+    /* Version 1's amber scale, from its deepest brown to pale gold. */
+    vec3 umber = vec3(0.376, 0.196, 0.024);  /* amber-800 #603206 */
+    vec3 bronze = vec3(0.659, 0.384, 0.047); /* amber-600 #A8620C */
+    vec3 amber = vec3(0.910, 0.627, 0.125);  /* amber-400 #E8A020 */
+    vec3 gold = vec3(0.961, 0.851, 0.541);   /* amber-200 #F5D98A */
     vColor = aBand < 0.5
-      ? mix(cobalt, electric, aSpread)
+      ? mix(umber, bronze, aSpread)
       : aBand < 1.5
-        ? mix(electric, sky, aSpread)
-        : mix(sky, vec3(0.749, 0.859, 0.996), aSpread);
+        ? mix(bronze, amber, aSpread)
+        : mix(amber, gold, aSpread);
     vOpacity = 0.28 + aSpread * 0.62;
 
     vec4 modelViewPosition = modelViewMatrix * vec4(position, 1.0);
@@ -154,21 +158,73 @@ export function SagomakAurora() {
         </Canvas>
       </div>
 
-      <div className="relative z-10 m-auto max-w-6xl text-center">
+      <div className="relative z-10 m-auto flex max-w-5xl flex-col items-center text-center">
+        <p className="label-mono reveal-up" style={{ animationDelay: "60ms" }}>
+          Sagomak · Independent iOS studio
+        </p>
+
         <h1
           id="sagomak-hero-title"
-          className="font-serif text-4xl font-semibold leading-[0.98] tracking-[-0.045em] text-ink text-balance sm:text-5xl md:text-6xl lg:text-[76px]"
+          className="reveal-up mt-6 font-serif text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-ink text-balance sm:text-5xl md:text-6xl lg:text-[72px]"
+          style={{ animationDelay: "120ms" }}
         >
           We are Sagomak, and we develop the next generation of
           human-to-machine interaction software.
         </h1>
-        <Link
-          href="/suites"
-          className="mt-9 inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-sans text-base font-medium text-sagomak-coral transition duration-200 hover:-translate-y-0.5 hover:text-sagomak-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sagomak-blue motion-reduce:hover:translate-y-0"
+
+        <p
+          className="reveal-up mt-7 max-w-2xl text-lg leading-relaxed text-ink-600"
+          style={{ animationDelay: "200ms" }}
         >
-          Explore our suites
-          <ArrowIcon />
-        </Link>
+          We design and build focused iPhone apps, composed into purposeful
+          product suites. Each one stands alone. Together, they form a more
+          useful whole.
+        </p>
+
+        <dl
+          className="stat-strip reveal-up mt-9 font-mono text-sm text-ink-800"
+          style={{ animationDelay: "260ms" }}
+        >
+          <div className="flex items-baseline gap-2 px-4 py-3">
+            <dt className="text-ink-500">Apps</dt>
+            <dd className="font-medium text-ink">{String(allProducts.length).padStart(2, "0")}</dd>
+          </div>
+          <div className="flex items-baseline gap-2 px-4 py-3">
+            <dt className="text-ink-500">Suites</dt>
+            <dd className="font-medium text-ink">{String(suites.length).padStart(2, "0")}</dd>
+          </div>
+          <div className="hidden items-baseline gap-2 px-4 py-3 sm:flex">
+            <dt className="text-ink-500">Built for</dt>
+            <dd className="font-medium text-ink">iPhone</dd>
+          </div>
+        </dl>
+
+        <div
+          className="reveal-up mt-9 flex flex-wrap justify-center gap-2.5"
+          style={{ animationDelay: "320ms" }}
+        >
+          <Link href="/#suites" className="btn-ink">
+            Explore the suites
+            <ArrowIcon />
+          </Link>
+          <Link href="/blog" className="btn-outline">
+            Read the journal
+          </Link>
+          <Link href="/about" className="btn-outline">
+            About the studio
+          </Link>
+        </div>
+      </div>
+
+      <div
+        aria-hidden
+        className="reveal-up absolute bottom-8 right-6 hidden flex-col items-center gap-2 md:right-10 lg:flex"
+        style={{ animationDelay: "500ms" }}
+      >
+        <span className="label-mono" style={{ writingMode: "vertical-rl" }}>
+          scroll
+        </span>
+        <span className="h-12 w-px bg-gradient-to-b from-amber to-transparent" />
       </div>
     </section>
   );

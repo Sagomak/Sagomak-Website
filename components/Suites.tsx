@@ -4,40 +4,34 @@ import { Reveal } from "./Reveal";
 
 /**
  * The suites, one row each: the suite's number, name and line on the left,
- * its apps on the right.
+ * its apps on the right as ink cards.
  *
- * Rows rather than a heading over a three-column grid, because no suite has
- * three apps: the grid left a third to two thirds of every row empty and ran
- * the section to about 2,500px. In a row the apps take a two-column grid
- * beside the name, so the section is roughly half as tall and nothing sits
- * empty. A 1px ink rule separates the rows, the same crisp line the header
- * draws under itself.
+ * The header follows version 1 of leonardoferhati.com: a mono label in amber,
+ * the title in Playfair, and a hairline running to the right edge. The home
+ * page renders it under the hero with an h2; /suites renders it as the page's
+ * h1.
  */
-export function Suites() {
+export function Suites({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
   return (
     <section
       id="suites"
-      className="section-anchor relative overflow-hidden bg-canvas py-24 md:py-32"
+      aria-labelledby="suites-heading"
+      className="section-anchor relative bg-canvas py-24 md:py-28"
     >
-      <div
-        aria-hidden
-        className="absolute right-[-14rem] top-12 size-[28rem] rounded-full bg-sagomak-blue/10 blur-3xl"
-      />
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <Reveal>
-          <div className="mb-14 max-w-2xl md:mb-16">
-            <p className="font-sans text-[11px] font-medium uppercase tracking-eyebrow text-muted">
-              Sagomak / Product suites
-            </p>
-            <h1 className="mt-4 font-serif text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-balance text-ink md:text-6xl">
-              Small pieces.<br />
-              <span className="text-sagomak-blue">One considered whole.</span>
-            </h1>
-            <p className="mt-5 max-w-xl font-sans text-lg leading-relaxed text-muted">
-              Each suite is a family of focused iPhone apps, linked by a
-              shared point of view and made to last beyond a single moment.
-            </p>
+          <div className="section-rule">
+            <div>
+              <p className="label-mono mb-1">Work</p>
+              <Heading id="suites-heading" className="section-title">
+                Product suites
+              </Heading>
+            </div>
           </div>
+          <p className="-mt-6 mb-12 max-w-2xl text-lg leading-relaxed text-muted">
+            Each suite is a family of focused iPhone apps, linked by a shared
+            point of view and made to last beyond a single moment.
+          </p>
         </Reveal>
 
         <div className="relative border-b border-rule">
@@ -70,10 +64,10 @@ function Suite({
   return (
     <div className="grid grid-cols-1 gap-8 border-t border-rule py-12 md:py-14 lg:grid-cols-12 lg:gap-10">
       <Reveal className="lg:col-span-4">
-        <span className="font-sans text-[11px] font-medium uppercase tracking-eyebrow text-sagomak-blue">
+        <span className="label-mono">
           {idx} / {tot}
         </span>
-        <h3 className="mt-3 font-serif text-3xl font-bold tracking-[-0.02em] text-ink md:text-4xl">
+        <h3 className="mt-3 font-serif text-3xl font-semibold tracking-[-0.02em] text-ink md:text-4xl">
           {suite.name}
         </h3>
         <p className="mt-3 max-w-sm font-sans leading-relaxed text-muted">
@@ -81,7 +75,8 @@ function Suite({
         </p>
       </Reveal>
 
-      <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:col-span-8">
+      {/* pb/pr leave room for the cards' 6px hard shadow */}
+      <div className="grid grid-cols-1 items-stretch gap-6 pb-1.5 pr-1.5 sm:grid-cols-2 lg:col-span-8">
         {suite.products.map((p, i) => (
           <Reveal key={p.name} delay={i * 80} className="h-full">
             <ProductCard product={p} />

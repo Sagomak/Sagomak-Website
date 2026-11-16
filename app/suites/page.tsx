@@ -17,7 +17,7 @@ export default function SuitesPage() {
       <Nav />
       <div id="main" tabIndex={-1} className="outline-none" />
       <div className="pt-[var(--nav-h)]">
-        <Suites />
+        <Suites as="h1" />
       </div>
       <Footer contact={false} />
     </main>

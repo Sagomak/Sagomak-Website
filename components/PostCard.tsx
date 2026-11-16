@@ -17,7 +17,7 @@ export function PostCard({ post }: { post: Post }) {
   return (
     <Link
       href={post.href}
-      className="group flex h-full flex-col overflow-hidden card-edge rounded-2xl bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      className="group flex h-full flex-col overflow-hidden card-edge rounded-[14px] bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
     >
       {post.cover && (
         <div className="relative aspect-video w-full overflow-hidden border-b-2 border-ink bg-canvas">
@@ -36,12 +36,12 @@ export function PostCard({ post }: { post: Post }) {
           {/* Not uppercased: the series names are camelCase brand names, and
               "SAGOMAK" loses the shape of the wordmark. Letter-spacing and
               size are unchanged. */}
-          <span className="font-sans text-[11px] font-medium tracking-eyebrow text-muted">
+          <span className="font-mono text-xs font-medium text-amber-deep">
             {post.series.name}
           </span>
           <time
             dateTime={post.date}
-            className="shrink-0 font-sans text-xs text-muted"
+            className="shrink-0 font-mono text-xs text-muted"
           >
             {formatPostDate(post.date)}
           </time>

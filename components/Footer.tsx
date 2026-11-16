@@ -40,7 +40,7 @@ const LINK =
   "inline-flex min-h-11 items-center font-sans text-sm text-white transition hover:text-muted-ink " +
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-const LABEL = "font-sans text-xs font-medium tracking-eyebrow text-muted-ink";
+const LABEL = "font-mono text-xs font-medium tracking-[0.02em] text-amber";
 
 export function Footer({
   variant = "full",
@@ -73,7 +73,7 @@ export function Footer({
             <section
               id="contact"
               aria-labelledby="contact-title"
-              className="scroll-mt-24 rounded-2xl border-2 border-ink bg-surface p-6 shadow-[5px_5px_0_0_theme(colors.ink)] md:flex md:items-center md:justify-between md:gap-10 md:p-10"
+              className="scroll-mt-24 rounded-2xl border-2 border-ink bg-surface p-6 shadow-[5px_5px_0_0_theme(colors.ink.DEFAULT)] md:flex md:items-center md:justify-between md:gap-10 md:p-10"
             >
               <div>
                 <h2
