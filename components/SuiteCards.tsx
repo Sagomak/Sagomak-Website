@@ -48,18 +48,15 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
                     {String(index + 1).padStart(2, "0")} / {total}
                   </span>
 
-                  <div className="mt-5 flex -space-x-2" aria-hidden>
-                    {suite.products.map((product) => (
-                      <Image
-                        key={product.slug}
-                        src={product.iconSrc}
-                        alt=""
-                        width={48}
-                        height={48}
-                        className="size-12 rounded-[12px] border-2 border-ink bg-surface object-cover"
-                      />
-                    ))}
-                  </div>
+                  {/* Hand-drawn sketch for the suite: navy ink contour,
+                      amber nodes. Decorative; the name and line say it. */}
+                  <Image
+                    src={`/illustrations/suite-${suite.id}.svg`}
+                    alt=""
+                    width={240}
+                    height={160}
+                    className="mt-4 h-auto w-full"
+                  />
 
                   <h3 className="mt-5 font-serif text-2xl font-semibold leading-tight text-ink">
                     {suite.name}
