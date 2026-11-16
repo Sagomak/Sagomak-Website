@@ -6,7 +6,8 @@ import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { ProductCard } from "@/components/ProductCard";
 import { findSuite, suitePath, suites } from "@/lib/products";
-import { getSeries, seriesPath } from "@/lib/series";
+import { PostGrid } from "@/components/PostCard";
+import { getPostsInSeries } from "@/lib/posts";
 
 type Params = { suite: string };
 
@@ -44,7 +45,8 @@ export default async function SuitePage({
   if (!found) notFound();
 
   const index = suites.indexOf(found);
-  const series = getSeries(found.id);
+  /* The suite's three latest posts; its blog series shares the suite's slug. */
+  const posts = getPostsInSeries(found.id).slice(0, 3);
 
   return (
     <main className="relative z-10">
@@ -78,11 +80,19 @@ export default async function SuitePage({
             ))}
           </div>
 
-          {series && (
-            <Link href={seriesPath(series)} className="link-arrow mt-12">
-              Read the {found.name} journal
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </Link>
+          {posts.length > 0 && (
+            <div className="mt-20">
+              <div className="section-rule">
+                <div>
+                  <p className="label-mono mb-1">Writing</p>
+                  <h2 className="section-title">From the {found.name} journal</h2>
+                </div>
+              </div>
+              {/* pb/pr leave room for the cards' 6px hard shadow */}
+              <div className="pb-1.5 pr-1.5">
+                <PostGrid posts={posts} />
+              </div>
+            </div>
           )}
         </div>
       </section>

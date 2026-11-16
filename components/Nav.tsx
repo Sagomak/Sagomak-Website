@@ -12,7 +12,7 @@ import { LogoMark } from "./Logo";
 const links = [
   { href: "/suites", label: "Suites" },
   { href: "/blog", label: "Journal" },
-  { href: "/about", label: "About us" },
+  { href: "/about", label: "About" },
 ];
 
 /* 44px tall so each link is a real touch target, not just its text. Every
