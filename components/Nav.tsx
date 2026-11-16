@@ -41,7 +41,7 @@ export function Nav() {
      The bar keeps its own translucent ground at all times so the rule never
      floats over the hero on its own. */
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-canvas/85 backdrop-blur-xl">
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-rule bg-canvas/85 backdrop-blur-xl">
       {/* First tab stop on every page, visible only when focused. */}
       <a
         href="#main"
