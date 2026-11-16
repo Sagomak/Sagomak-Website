@@ -172,15 +172,6 @@ export function SagomakAurora() {
           human-to-machine interaction software.
         </h1>
 
-        <p
-          className="reveal-up mt-7 max-w-2xl text-lg leading-relaxed text-ink-600"
-          style={{ animationDelay: "200ms" }}
-        >
-          We design and build focused iPhone apps, composed into purposeful
-          product suites. Each one stands alone. Together, they form a more
-          useful whole.
-        </p>
-
         <dl
           className="stat-strip reveal-up mt-9 font-mono text-sm text-ink-800"
           style={{ animationDelay: "260ms" }}
