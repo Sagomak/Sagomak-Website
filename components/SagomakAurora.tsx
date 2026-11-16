@@ -1,7 +1,6 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import Link from "next/link";
 
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
@@ -174,50 +173,9 @@ export function SagomakAurora() {
           human-to-machine interaction software.
         </h1>
 
-        <div
-          className="reveal-up mt-9 flex flex-wrap justify-center gap-2.5"
-          style={{ animationDelay: "320ms" }}
-        >
-          <Link href="/#suites" className="btn-ink">
-            Explore the suites
-            <ArrowIcon />
-          </Link>
-          <Link href="/blog" className="btn-outline">
-            Read the journal
-          </Link>
-          <Link href="/about" className="btn-outline">
-            About the studio
-          </Link>
-        </div>
       </div>
 
-      <div
-        aria-hidden
-        className="reveal-up absolute bottom-8 right-6 hidden flex-col items-center gap-2 md:right-10 lg:flex"
-        style={{ animationDelay: "500ms" }}
-      >
-        <span className="label-mono" style={{ writingMode: "vertical-rl" }}>
-          scroll
-        </span>
-        <span className="h-12 w-px bg-gradient-to-b from-amber to-transparent" />
-      </div>
     </section>
   );
 }
 
-function ArrowIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
