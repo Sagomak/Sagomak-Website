@@ -1,125 +1,27 @@
 "use client";
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { useEffect, useMemo, useState } from "react";
-import * as THREE from "three";
+import { SaturnSupernova, type SaturnLayout } from "@/components/SaturnSupernova";
 
-const PARTICLE_COUNT = 12_000;
-
-const vertexShader = /* glsl */ `
-  attribute float aProgress;
-  attribute float aBand;
-  attribute float aSpread;
-
-  uniform float uTime;
-
-  varying vec3 vColor;
-  varying float vOpacity;
-
-  void main() {
-    float x = (aProgress - 0.5) * 29.0;
-    /* The shortest visible wave takes about 88 seconds. The slower waves use
-       different frequencies, so their combined state does not visibly loop
-       during a normal 15-second look at the page. */
-    float breathing = 0.5 + 0.5 * sin(uTime * 0.071 + sin(uTime * 0.017) * 0.8);
-    float phase = x * 0.32 + uTime * 0.058 + sin(uTime * 0.019 + x * 0.07) * 0.55 + aBand * 1.3;
-    float curtain = sin(phase) * (1.34 + breathing * 0.72 + sin(uTime * 0.031 + x * 0.14) * 0.18);
-    float folds = sin(x * 0.85 + uTime * 0.047 + aBand + sin(uTime * 0.023 + x * 0.31) * 0.35) * 0.78;
-    float height = 1.8 + aSpread * 5.0;
-
-    vec3 position = vec3(
-      x,
-      curtain + folds + height * (aSpread - 0.5),
-      (aBand - 1.0) * 1.9 + sin(phase * 0.7 + sin(uTime * 0.029 + x * 0.05) * 0.6) * 0.88
-    );
-
-    /* Version 1's amber scale, from its deepest brown to pale gold. */
-    vec3 umber = vec3(0.376, 0.196, 0.024);  /* amber-800 #603206 */
-    vec3 bronze = vec3(0.659, 0.384, 0.047); /* amber-600 #A8620C */
-    vec3 amber = vec3(0.910, 0.627, 0.125);  /* amber-400 #E8A020 */
-    vec3 gold = vec3(0.961, 0.851, 0.541);   /* amber-200 #F5D98A */
-    vColor = aBand < 0.5
-      ? mix(umber, bronze, aSpread)
-      : aBand < 1.5
-        ? mix(bronze, amber, aSpread)
-        : mix(amber, gold, aSpread);
-    vOpacity = 0.28 + aSpread * 0.62;
-
-    vec4 modelViewPosition = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = (2.0 + aSpread * 4.8) * (14.0 / -modelViewPosition.z);
-    gl_Position = projectionMatrix * modelViewPosition;
-  }
-`;
-
-const fragmentShader = /* glsl */ `
-  varying vec3 vColor;
-  varying float vOpacity;
-
-  void main() {
-    float distanceFromCenter = distance(gl_PointCoord, vec2(0.5));
-    float edge = 1.0 - smoothstep(0.18, 0.5, distanceFromCenter);
-    gl_FragColor = vec4(vColor, vOpacity * edge);
-  }
-`;
-
-function ParticleSwarm({ reduceMotion }: { reduceMotion: boolean }) {
-  const material = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        vertexShader,
-        fragmentShader,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.NormalBlending,
-        uniforms: { uTime: { value: 0 } },
-      }),
-    [],
-  );
-
-  const geometry = useMemo(() => {
-    const nextGeometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(PARTICLE_COUNT * 3);
-    const progress = new Float32Array(PARTICLE_COUNT);
-    const bands = new Float32Array(PARTICLE_COUNT);
-    const spreads = new Float32Array(PARTICLE_COUNT);
-
-    for (let index = 0; index < PARTICLE_COUNT; index += 1) {
-      progress[index] = index / PARTICLE_COUNT;
-      bands[index] = index % 3;
-      spreads[index] = (Math.sin((index + 1) * 12.9898) * 43758.5453) % 1;
-      if (spreads[index] < 0) spreads[index] += 1;
-    }
-
-    nextGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    nextGeometry.setAttribute("aProgress", new THREE.BufferAttribute(progress, 1));
-    nextGeometry.setAttribute("aBand", new THREE.BufferAttribute(bands, 1));
-    nextGeometry.setAttribute("aSpread", new THREE.BufferAttribute(spreads, 1));
-
-    return nextGeometry;
-  }, []);
-
-  const invalidate = useThree((state) => state.invalidate);
-
-  useFrame(({ clock }) => {
-    material.uniforms.uTime.value = reduceMotion ? 0 : clock.getElapsedTime();
-  });
-
+/* 20,000 particles as in the original on wider screens; half on phones, where
+   the per-frame work is the cost that matters. */
+function useParticleCount() {
+  const [count, setCount] = useState(20_000);
   useEffect(() => {
-    material.uniforms.uTime.value = 0;
-    invalidate();
-  }, [invalidate, material, reduceMotion]);
+    setCount(window.matchMedia("(max-width: 767px)").matches ? 10_000 : 20_000);
+  }, []);
+  return count;
+}
 
-  useEffect(
-    () => () => {
-      geometry.dispose();
-      material.dispose();
-    },
-    [geometry, material],
-  );
-
-  return <points geometry={geometry} material={material} frustumCulled={false} />;
+/* Hands the canvas's invalidate() out, so a static (reduced motion) frame can
+   be redrawn when the layout changes. */
+function InvalidateBridge({ onReady }: { onReady: (fn: () => void) => void }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => onReady(invalidate), [invalidate, onReady]);
+  return null;
 }
 
 function useReducedMotion() {
@@ -139,29 +41,59 @@ function useReducedMotion() {
 
 export function SagomakAurora() {
   const reduceMotion = useReducedMotion();
+  const count = useParticleCount();
+  const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const layout = useRef<SaturnLayout>({ centerY: 300, gap: 320 });
+  const invalidateRef = useRef<() => void>(() => {});
+
+  /* The planet sits in the open space between the header and the studio
+     line, so measure that space and keep it current on resize. */
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const title = titleRef.current;
+    if (!section || !title) return;
+    const measure = () => {
+      const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) * 16 || 64;
+      const top = section.getBoundingClientRect().top;
+      const titleTop = title.getBoundingClientRect().top - top;
+      const start = navH + 12;
+      const end = Math.max(start + 120, titleTop - 20);
+      layout.current = { centerY: (start + end) / 2, gap: end - start };
+      invalidateRef.current();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(section);
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       aria-labelledby="sagomak-hero-title"
       className="sagomak-aurora relative isolate grid min-h-dvh overflow-hidden bg-canvas px-6 pb-16 pt-[calc(var(--nav-h)+4rem)] md:px-10"
     >
       <div aria-hidden className="sagomak-aurora-canvas absolute inset-0">
         <Canvas
-          camera={{ position: [0, 0, 22], fov: 55 }}
+          camera={{ position: [0, 0, 170], fov: 60, near: 1, far: 2000 }}
           dpr={[1, 1.6]}
           frameloop={reduceMotion ? "demand" : "always"}
           gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
         >
-          <ParticleSwarm reduceMotion={reduceMotion} />
+          <InvalidateBridge onReady={(fn) => (invalidateRef.current = fn)} />
+          <SaturnSupernova count={count} reduceMotion={reduceMotion} layout={layout} />
         </Canvas>
       </div>
 
       <div className="relative z-10 m-auto flex max-w-5xl flex-col items-center text-center">
         <h1
+          ref={titleRef}
           id="sagomak-hero-title"
-          /* Set at body size, below the cloud: the space the big headline
-             used to fill is left open so the particles read on their own. */
+          /* Set at body size, below the planet: the space the big headline
+             used to fill is left open for the Saturn supernova. */
           className="reveal-up mt-[clamp(11rem,32vh,18rem)] max-w-2xl font-sans text-lg leading-relaxed text-ink-700 text-balance md:text-xl"
           style={{ animationDelay: "200ms" }}
         >
