@@ -165,8 +165,10 @@ export function SagomakAurora() {
 
         <h1
           id="sagomak-hero-title"
-          className="reveal-up mt-6 font-serif text-4xl font-semibold leading-[1.02] tracking-[-0.03em] text-ink text-balance sm:text-5xl md:text-6xl lg:text-[72px]"
-          style={{ animationDelay: "120ms" }}
+          /* Set at body size, below the cloud: the space the big headline
+             used to fill is left open so the particles read on their own. */
+          className="reveal-up mt-[clamp(11rem,32vh,18rem)] max-w-2xl font-sans text-lg leading-relaxed text-ink-700 text-balance md:text-xl"
+          style={{ animationDelay: "200ms" }}
         >
           We are Sagomak, and we develop the next generation of
           human-to-machine interaction software.
