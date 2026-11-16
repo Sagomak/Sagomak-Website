@@ -176,7 +176,7 @@ export function SagomakAurora() {
           <br className="sm:hidden" />
           we develop the next generation of{" "}
           <br className="sm:hidden" />
-          <span className="whitespace-nowrap">human-to-machine</span>{" "}
+          <span className="whitespace-nowrap font-semibold">human-to-machine</span>{" "}
           <br className="sm:hidden" />
           interaction software.
         </h1>
