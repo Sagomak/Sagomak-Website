@@ -1,24 +1,26 @@
 import Image from "next/image";
 
+/**
+ * The Sagomak mark in the header: the simplified dot S (the larger dots
+ * only), which still reads as an S at nav size. The full 44-dot mark lives
+ * at /sagomak-mark.svg for large uses: link previews and the Organization
+ * schema logo.
+ */
 export function LogoMark({
-  size = 28,
+  size = 32,
   className = "",
 }: {
   size?: number;
   className?: string;
 }) {
   return (
-    <span
-      className={`inline-block overflow-hidden rounded-md ${className}`}
-      style={{ width: size, height: size }}
-    >
-      <Image
-        src="/sagomak-mark.svg"
-        width={size}
-        height={size}
-        alt="Sagomak logo"
-        priority
-      />
-    </span>
+    <Image
+      src="/sagomak-icon.svg"
+      width={size}
+      height={size}
+      alt="Sagomak logo"
+      priority
+      className={`inline-block ${className}`}
+    />
   );
 }

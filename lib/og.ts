@@ -20,11 +20,11 @@ export const OG_CONTENT_TYPE = "image/png";
 
 /** Site palette, repeated here because Satori has no access to Tailwind. */
 export const OG_COLORS = {
-  canvas: "#0A0F1E",
-  ink: "#F7F5F0",
-  muted: "#C8D0E0",
-  rule: "#2E3F5C",
-  wisp: "#E8A020",
+  canvas: "#F7F5F0", // parchment, so the mark's navy dots stay visible
+  ink: "#0A0F1E",
+  muted: "#4A5C7A",
+  rule: "#E2DDD3",
+  wisp: "#FAEECA",
   surface: "#FFFFFF",
 };
 

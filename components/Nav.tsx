@@ -54,7 +54,7 @@ export function Nav() {
           href="/"
           className="group flex min-h-11 items-center gap-2.5 rounded-md text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
-          <LogoMark size={28} className="shrink-0 rounded-md border border-rule" />
+          <LogoMark size={32} className="shrink-0" />
           {/* The wordmark shows at every width again: with two items on the
               right there is room for it on a 375px phone, which the four-link
               bar did not have. */}
