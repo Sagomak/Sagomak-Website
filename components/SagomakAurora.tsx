@@ -3,7 +3,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import Link from "next/link";
 
-import { allProducts, suites } from "@/lib/products";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 
@@ -169,24 +168,6 @@ export function SagomakAurora() {
           We are Sagomak, and we develop the next generation of
           human-to-machine interaction software.
         </h1>
-
-        <dl
-          className="stat-strip reveal-up mt-9 font-mono text-sm text-ink-800"
-          style={{ animationDelay: "260ms" }}
-        >
-          <div className="flex items-baseline gap-2 px-4 py-3">
-            <dt className="text-ink-500">Apps</dt>
-            <dd className="font-medium text-ink">{String(allProducts.length).padStart(2, "0")}</dd>
-          </div>
-          <div className="flex items-baseline gap-2 px-4 py-3">
-            <dt className="text-ink-500">Suites</dt>
-            <dd className="font-medium text-ink">{String(suites.length).padStart(2, "0")}</dd>
-          </div>
-          <div className="hidden items-baseline gap-2 px-4 py-3 sm:flex">
-            <dt className="text-ink-500">Built for</dt>
-            <dd className="font-medium text-ink">iPhone</dd>
-          </div>
-        </dl>
 
         <div
           className="reveal-up mt-9 flex flex-wrap justify-center gap-2.5"

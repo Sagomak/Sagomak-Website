@@ -443,17 +443,6 @@ html:has(.home-screen) {
     gap: 0.625rem;
   }
 
-  /* Mono stat strip, like version 1's titles card */
-  .stat-strip {
-    display: inline-flex;
-    border: 1px solid var(--ink);
-    border-radius: 2px;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(4px);
-  }
-  .stat-strip > * + * {
-    border-left: 1px solid var(--ink);
-  }
 }
 
 /* Hero entrance: pure CSS so the content paints before hydration */
