@@ -1,7 +1,15 @@
 import { Reveal } from "./Reveal";
 import styles from "./FounderDock.module.css";
 
-const team = ["LF", "DF", "LC", "GR", "LB"];
+/* Each founder gets a step of the amber scale, ink through pale gold, with
+   ink or paper initials chosen for contrast on that fill. */
+const team = [
+  { initials: "LF", fill: "bg-ink text-parchment" },
+  { initials: "DF", fill: "bg-amber-800 text-parchment" },
+  { initials: "LC", fill: "bg-amber-600 text-ink" },
+  { initials: "GR", fill: "bg-amber-400 text-ink" },
+  { initials: "LB", fill: "bg-amber-200 text-ink" },
+];
 
 export function About() {
   return (
@@ -29,22 +37,27 @@ export function About() {
         </Reveal>
         <Reveal delay={140}>
           <p className="mt-8 max-w-2xl font-sans text-ink-600 leading-relaxed text-lg">
-            Sagomak is an independent iOS studio. We build apps the way we
-            wish more apps were built: small in scope, generous in detail, and
-            built to live on your home screen for years.
+            {/* The studio line, set as on the home page. */}
+            We are{" "}
+            <span className="bg-gradient-to-r from-amber-800 via-amber-500 to-amber-400 bg-clip-text font-semibold text-transparent">
+              Sagomak
+            </span>
+            , we develop the next generation of{" "}
+            <span className="whitespace-nowrap font-semibold">human-to-machine</span>{" "}
+            interaction software.
           </p>
         </Reveal>
 
         <Reveal delay={220}>
           <div className="mt-14 flex items-center gap-4">
             <div className={`${styles.row} -space-x-3`}>
-              {team.map((initials) => (
+              {team.map(({ initials, fill }) => (
                 <div key={initials} className={styles.slot}>
                   {/* Not aria-hidden any more: the initials are the avatar's
                       accessible name. The tooltip repeats them in CSS-adjacent
                       markup because generated content is not reliably exposed. */}
                   <div
-                    className={`size-12 rounded-full border-2 border-ink bg-surface grid place-items-center font-mono text-sm font-medium text-ink shadow-[2px_2px_0_0_theme(colors.ink.DEFAULT)] ${styles.disc}`}
+                    className={`size-12 rounded-full border-2 border-ink ${fill} grid place-items-center font-mono text-sm font-medium shadow-[2px_2px_0_0_theme(colors.ink.DEFAULT)] ${styles.disc}`}
                   >
                     {initials}
                   </div>

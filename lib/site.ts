@@ -11,9 +11,8 @@ import type { Metadata } from "next";
    metadataBase, JSON-LD, share links) is built from this, so a sitemap entry
    answers 200 instead of a redirect. */
 export const SITE_URL = "https://www.sagomak.com";
-/* Sagomak (formerly MyElleLab) lives on sagomak.com. The LinkedIn page and
-   the contact mailbox still use the MyElleLab handles until those are
-   renamed; swap them here when they move. */
+/* Sagomak (formerly MyElleLab) lives on sagomak.com. The LinkedIn page still
+   uses the MyElleLab handle until it is renamed; swap it here when it moves. */
 export const SITE_NAME = "Sagomak";
 
 /** The studio line the footer prints under the wordmark. */
@@ -21,7 +20,7 @@ export const STUDIO_DESCRIPTION =
   "We are Sagomak, we develop the next generation of human-to-machine interaction software.";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/company/myellelab/";
-export const CONTACT_EMAIL = "hello@myellelab.com";
+export const CONTACT_EMAIL = "hello@sagomak.com";
 
 /** The mark the nav renders; also the Organization schema's logo. */
 export const LOGO_PATH = "/sagomak-mark.svg";
