@@ -6,7 +6,6 @@ import {
   OG_SIZE,
   markDataUri,
   ogFonts,
-  publicImageDataUri,
 } from "@/lib/og";
 import { SITE_NAME, STUDIO_DESCRIPTION } from "@/lib/site";
 
@@ -36,23 +35,10 @@ export default async function OpenGraphImage() {
         }}
       >
         <img
-          src={publicImageDataUri("og-bg-MyElleLab.jpg")}
-          width={1200}
-          height={630}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-          }}
-        />
-        <img
           src={markDataUri()}
           width={96}
           height={96}
-          style={{ borderRadius: 22 }}
+          style={{ borderRadius: 22, marginBottom: 4 }}
         />
         <div
           style={{
@@ -79,7 +65,7 @@ export default async function OpenGraphImage() {
             color: OG_COLORS.muted,
           }}
         >
-          FOCUSED APPS, CRAFTED IN SUITES
+          SMALL PIECES. ONE POINT OF VIEW.
         </div>
       </div>
     ),

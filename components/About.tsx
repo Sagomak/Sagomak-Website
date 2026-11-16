@@ -32,7 +32,7 @@ export function About() {
         </Reveal>
         <Reveal delay={140}>
           <p className="mt-8 max-w-2xl font-sans text-ink leading-relaxed text-lg">
-            MyElleLab is an independent iOS studio. We build apps the way we
+            Sagomak is an independent iOS studio. We build apps the way we
             wish more apps were built: small in scope, generous in detail, and
             built to live on your home screen for years.
           </p>

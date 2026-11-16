@@ -59,7 +59,7 @@ export function OtherSeries({ current }: { current: BlogSeries }) {
  * rather than as what state it is in.
  *
  * So it is carried, and the two surfaces now agree on the one distinction the
- * data actually makes: MyElleLab is the studio, not a product suite.
+ * data actually makes: Sagomak is the studio, not a product suite.
  *
  * The description drops from `muted` to `muted-ink` on the fill, for the same
  * reason as on /blog: muted is 3.78:1 on ink and fails AA, muted-ink is 8.30.

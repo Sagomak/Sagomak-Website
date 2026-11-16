@@ -10,18 +10,21 @@ import type { Metadata } from "next";
    it. Every absolute URL (sitemap, robots.txt, canonical and Open Graph via
    metadataBase, JSON-LD, share links) is built from this, so a sitemap entry
    answers 200 instead of a redirect. */
-export const SITE_URL = "https://www.myellelab.com";
-export const SITE_NAME = "MyElleLab";
+export const SITE_URL = "https://www.sagomak.com";
+/* Sagomak (formerly MyElleLab) lives on sagomak.com. The LinkedIn page and
+   the contact mailbox still use the MyElleLab handles until those are
+   renamed; swap them here when they move. */
+export const SITE_NAME = "Sagomak";
 
 /** The studio line the footer prints under the wordmark. */
 export const STUDIO_DESCRIPTION =
-  "An independent iOS studio building focused apps, crafted in suites.";
+  "We are Sagomak, and we develop the next generation of human-to-machine interaction software.";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/company/myellelab/";
 export const CONTACT_EMAIL = "hello@myellelab.com";
 
 /** The mark the nav renders; also the Organization schema's logo. */
-export const LOGO_PATH = "/myellelab-logo.svg";
+export const LOGO_PATH = "/sagomak-mark.svg";
 
 /**
  * The byline every post carries unless its frontmatter names someone else.
@@ -41,7 +44,7 @@ export const AUTHOR_URL = "https://leonardoferhati.com";
  */
 export const AUTHOR_AVATAR: string | undefined = undefined;
 
-export const BLOG_NAME = `${SITE_NAME} Blog`;
+export const BLOG_NAME = `${SITE_NAME} Journal`;
 export const BLOG_DESCRIPTION =
   "Notes from the studio: one series per suite, plus the studio itself.";
 

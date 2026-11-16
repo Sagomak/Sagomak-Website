@@ -17,25 +17,30 @@ export function Suites() {
   return (
     <section
       id="suites"
-      className="section-anchor relative bg-canvas py-24 md:py-32"
+      className="section-anchor relative overflow-hidden bg-canvas py-24 md:py-32"
     >
+      <div
+        aria-hidden
+        className="absolute right-[-14rem] top-12 size-[28rem] rounded-full bg-sagomak-blue/10 blur-3xl"
+      />
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <Reveal>
           <div className="mb-14 max-w-2xl md:mb-16">
             <p className="font-sans text-[11px] font-medium uppercase tracking-eyebrow text-muted">
-              Product suites
+              Sagomak / Product suites
             </p>
-            <h2 className="mt-4 font-serif text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-balance text-ink md:text-6xl">
-              Apps grouped by what they help you do.
-            </h2>
+            <h1 className="mt-4 font-serif text-4xl font-bold leading-[1.05] tracking-[-0.025em] text-balance text-ink md:text-6xl">
+              Small pieces.<br />
+              <span className="text-sagomak-blue">One considered whole.</span>
+            </h1>
             <p className="mt-5 max-w-xl font-sans text-lg leading-relaxed text-muted">
-              Each suite is a small family of focused iPhone apps designed to
-              work together, with a shared sensibility.
+              Each suite is a family of focused iPhone apps, linked by a
+              shared point of view and made to last beyond a single moment.
             </p>
           </div>
         </Reveal>
 
-        <div className="border-b border-ink">
+        <div className="relative border-b border-rule">
           {suites.map((suite, idx) => (
             <Suite
               key={suite.id}
@@ -63,9 +68,9 @@ function Suite({
   const tot = String(total).padStart(2, "0");
 
   return (
-    <div className="grid grid-cols-1 gap-8 border-t border-ink py-12 md:py-14 lg:grid-cols-12 lg:gap-10">
+    <div className="grid grid-cols-1 gap-8 border-t border-rule py-12 md:py-14 lg:grid-cols-12 lg:gap-10">
       <Reveal className="lg:col-span-4">
-        <span className="font-sans text-[11px] font-medium uppercase tracking-eyebrow text-muted">
+        <span className="font-sans text-[11px] font-medium uppercase tracking-eyebrow text-sagomak-blue">
           {idx} / {tot}
         </span>
         <h3 className="mt-3 font-serif text-3xl font-bold tracking-[-0.02em] text-ink md:text-4xl">

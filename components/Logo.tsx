@@ -13,10 +13,10 @@ export function LogoMark({
       style={{ width: size, height: size }}
     >
       <Image
-        src="/myellelab-logo.svg"
+        src="/sagomak-mark.svg"
         width={size}
         height={size}
-        alt="MyElleLab logo"
+        alt="Sagomak logo"
         priority
       />
     </span>

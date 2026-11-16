@@ -61,7 +61,7 @@ export function AppCard({
 
   return (
     <aside
-      aria-label={`${name}, from MyElleLab`}
+      aria-label={`${name}, from Sagomak`}
       className="my-12 overflow-hidden rounded-2xl border border-rule bg-surface"
     >
       <div className="p-6 md:p-8">

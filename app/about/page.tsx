@@ -5,9 +5,9 @@ import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 
 export const metadata: Metadata = {
-  title: "About — MyElleLab",
+  title: "About | Sagomak",
   description:
-    "MyElleLab is an independent iOS studio of five people, building small, focused iPhone apps.",
+    "Sagomak is an independent iOS studio of five people, building small, focused iPhone apps.",
   alternates: { canonical: "/about" },
 };
 

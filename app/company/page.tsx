@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/LegalPage";
   PLACEHOLDER PAGE — needs real content before this is fit to publish.
 
   Checklist for this page:
-    - legal entity name (and whether MyElleLab is a registered company at all)
+    - legal entity name (and whether Sagomak is a registered company at all)
     - registered address
     - CVR / VAT number, if registered
     - contact email for legal and business correspondence
@@ -16,7 +16,7 @@ import { LegalPage } from "@/components/LegalPage";
 */
 
 export const metadata: Metadata = {
-  title: "Company Details — MyElleLab",
+  title: "Company Details | Sagomak",
   // TODO: remove `robots` once real content replaces the placeholder.
   robots: { index: false, follow: false },
 };

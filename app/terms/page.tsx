@@ -17,7 +17,7 @@ import { LegalPage } from "@/components/LegalPage";
 */
 
 export const metadata: Metadata = {
-  title: "Terms of Use — MyElleLab",
+  title: "Terms of Use | Sagomak",
   // TODO: remove `robots` once real content replaces the placeholder.
   robots: { index: false, follow: false },
 };

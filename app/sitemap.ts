@@ -43,6 +43,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   };
 
+  const suites: MetadataRoute.Sitemap[number] = {
+    url: absoluteUrl("/suites"),
+    lastModified,
+    changeFrequency: "monthly",
+    priority: 0.9,
+  };
+
   const blog: MetadataRoute.Sitemap = [
     {
       url: absoluteUrl("/blog"),
@@ -67,5 +74,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  return [home, about, ...(BLOG_INDEXABLE ? blog : [])];
+  return [home, suites, about, ...(BLOG_INDEXABLE ? blog : [])];
 }

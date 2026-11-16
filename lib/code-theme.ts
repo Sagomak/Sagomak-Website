@@ -25,7 +25,7 @@ const INK = "#0A0A0B"; // --ink
 const MUTED = "#6B6B7A"; // --muted
 
 export const codeTheme = {
-  name: "myellelab-light",
+  name: "sagomak-light",
   type: "light",
   colors: {
     "editor.background": "#FFFFFF",

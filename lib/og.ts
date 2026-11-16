@@ -20,12 +20,12 @@ export const OG_CONTENT_TYPE = "image/png";
 
 /** Site palette, repeated here because Satori has no access to Tailwind. */
 export const OG_COLORS = {
-  canvas: "#F8F7FB",
-  ink: "#0A0A0B",
-  muted: "#6B6B7A",
-  rule: "#E5E3EC",
-  wisp: "#D8D5EA",
-  surface: "#FFFFFF",
+  canvas: "#0B1424",
+  ink: "#F7F4ED",
+  muted: "#C3CDD8",
+  rule: "#273952",
+  wisp: "#5F78FF",
+  surface: "#FFFEFB",
 };
 
 /**
@@ -82,7 +82,7 @@ export function publicImageDataUri(publicPath: string) {
   return `data:${mime};base64,${bytes.toString("base64")}`;
 }
 
-/** The MY mark. */
+/** The Sagomak mark. */
 export function markDataUri() {
-  return publicImageDataUri("myellelab-logo.svg");
+  return publicImageDataUri("sagomak-mark.svg");
 }

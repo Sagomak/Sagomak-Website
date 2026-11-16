@@ -10,8 +10,8 @@ import { LogoMark } from "./Logo";
    be root-relative ("/#section"), because the nav is reused on pages where a
    bare "#section" does not exist. */
 const links = [
-  { href: "/blog", label: "Blog" },
-  { href: "/about", label: "About" },
+  { href: "/suites", label: "Suites" },
+  { href: "/blog", label: "Journal" },
 ];
 
 /* 44px tall so each link is a real touch target, not just its text. Every
@@ -28,7 +28,7 @@ const LINK_ACTIVE = "font-medium text-ink after:bg-ink";
 /* Contact is the one action in the bar, so it is drawn as one: a small pill
    with the cards' hard edge, scaled down (3px offset for a 40px control). */
 const CONTACT =
-  "ml-1 inline-flex min-h-10 items-center rounded-full border-2 border-ink bg-surface px-3.5 sm:px-4 font-medium text-ink " +
+  "ml-1 inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-surface px-3.5 sm:px-4 font-medium text-ink " +
   "shadow-[3px_3px_0_0_theme(colors.ink)] transition duration-200 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_theme(colors.ink)] " +
   "motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 " +
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
@@ -59,10 +59,10 @@ export function Nav() {
               right there is room for it on a 375px phone, which the four-link
               bar did not have. */}
           <span className="font-serif font-bold tracking-wordmark text-[19px]">
-            MyElleLab
+            Sagomak
           </span>
         </Link>
-        <ul className="flex items-center gap-0.5 md:gap-1 text-sm">
+        <ul className="flex items-center gap-2 text-sm">
           {links.map((l) => {
             /* Only real routes can be current; a fragment such as /#about is
                a place on the home page, not a page of its own. */

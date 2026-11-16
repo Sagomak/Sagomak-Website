@@ -32,7 +32,7 @@ export async function generateMetadata({
   if (!found) return {};
 
   return {
-    title: `${found.name} — ${BLOG_NAME}`,
+    title: `${found.name} | ${BLOG_NAME}`,
     description: found.description,
     // Driven by BLOG_INDEXABLE in lib/site.ts, which also controls whether
     // this route is in the sitemap, so the two signals can never disagree.

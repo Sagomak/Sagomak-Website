@@ -26,8 +26,8 @@ import {
  */
 
 const STUDIO_LINKS = [
-  { href: "/", label: "Apps" },
-  { href: "/blog", label: "Blog" },
+  { href: "/suites", label: "Suites" },
+  { href: "/blog", label: "Journal" },
   { href: "/about", label: "About" },
 ];
 

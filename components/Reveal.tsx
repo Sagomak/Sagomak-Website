@@ -6,12 +6,10 @@ type Props = {
   children: ReactNode;
   delay?: number;
   className?: string;
-  as?: keyof React.JSX.IntrinsicElements;
 };
 
-export function Reveal({ children, delay = 0, className = "", as = "div" }: Props) {
-  const Tag = as as React.ElementType;
-  const ref = useRef<HTMLElement>(null);
+export function Reveal({ children, delay = 0, className = "" }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -33,8 +31,8 @@ export function Reveal({ children, delay = 0, className = "", as = "div" }: Prop
   }, [delay]);
 
   return (
-    <Tag ref={ref} className={`reveal ${className}`}>
+    <div ref={ref} className={`reveal ${className}`}>
       {children}
-    </Tag>
+    </div>
   );
 }

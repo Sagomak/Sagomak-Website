@@ -5,7 +5,7 @@ import { suiteSlug, suites } from "@/lib/products";
  *
  * Four of them are the product suites, derived from lib/products.ts exactly as
  * before — renaming a suite still moves its series. The fifth is the studio
- * itself, for writing that belongs to MyElleLab rather than to any one product:
+ * itself, for writing that belongs to Sagomak rather than to any one product:
  * App Review, subscriptions, how things get built. Forcing a post like that
  * under a product suite would misfile it permanently.
  *
@@ -28,8 +28,8 @@ export type BlogSeries = {
  * The studio-level series. Its slug is the directory name under content/blog.
  */
 export const STUDIO_SERIES: BlogSeries = {
-  slug: "myellelab",
-  name: "MyElleLab",
+  slug: "sagomak",
+  name: "Sagomak",
   description: "Notes about our story and experiences.",
   featured: true,
 };

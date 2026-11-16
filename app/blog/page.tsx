@@ -11,7 +11,7 @@ import { blogSchema } from "@/lib/schema";
 import { BLOG_DESCRIPTION, SITE_NAME, blogRobots } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: `Blog — ${SITE_NAME}`,
+  title: `Journal | ${SITE_NAME}`,
   description: BLOG_DESCRIPTION,
   // Driven by BLOG_INDEXABLE in lib/site.ts, which also controls whether
   // these routes are in the sitemap, so the two signals can never disagree.
@@ -26,7 +26,7 @@ export default function BlogIndexPage() {
 
   return (
     <TextPage
-      title="Blog"
+      title="Journal"
       contact={false}
       subtitle={BLOG_DESCRIPTION}
       wide={

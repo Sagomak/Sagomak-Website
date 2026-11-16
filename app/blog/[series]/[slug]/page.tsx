@@ -52,7 +52,7 @@ export async function generateMetadata({
      override that with the raw 16:9 cover, which is the shape the platforms
      trim unpredictably. */
   return {
-    title: `${post.title} — ${post.series.name}`,
+    title: `${post.title} | ${post.series.name}`,
     description: post.description,
     robots: blogRobots,
     openGraph: {

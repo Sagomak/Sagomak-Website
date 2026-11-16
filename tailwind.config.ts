@@ -5,15 +5,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F8F7FB",      // page background
-        surface: "#FFFFFF",     // cards / elevated
-        ink: "#0A0A0B",         // headlines + body
-        muted: "#6B6B7A",       // secondary text
-        rule: "#E5E3EC",        // borders / hairlines
-        wisp: "#D8D5EA",        // background gradient tint
-        // Secondary text on an ink fill. 8.30:1 on #0A0A0B, and it holds the
-        // same title/description hierarchy `muted` gives on white.
-        "muted-ink": "#A9A5BE",
+        canvas: "#F8FAFC", // snow: the permanent Sagomak canvas
+        surface: "#FFFFFF",
+        ink: "#0F172A", // ink: 16.2:1 on snow
+        muted: "#475569", // slate: 7.1:1 on snow
+        rule: "#DDE7F4",
+        wisp: "#DBEAFE",
+        midnight: "#0F172A",
+        "sagomak-blue": "#2563EB", // cobalt: primary action
+        "sagomak-mint": "#60A5FA", // retained class name; now sky blue
+        "sagomak-coral": "#1D4ED8", // retained class name; now aurora blue
+        "sagomak-paper": "#F8FAFC",
+        "muted-ink": "#C7D8F1",
       },
       fontFamily: {
         serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],

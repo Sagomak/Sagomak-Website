@@ -19,7 +19,7 @@ import { LegalPage } from "@/components/LegalPage";
 */
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — MyElleLab",
+  title: "Privacy Policy | Sagomak",
   // TODO: remove `robots` once real content replaces the placeholder, so the
   // page can be indexed. It exists to keep "PLACEHOLDER" out of search results.
   robots: { index: false, follow: false },

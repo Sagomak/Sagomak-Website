@@ -21,13 +21,13 @@ const serif = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "MyElleLab — An iOS studio building focused apps",
+  title: "Sagomak: An independent iOS studio",
   description:
-    "MyElleLab is an independent iOS studio. We design and build focused, beautifully crafted iPhone apps, grouped into themed product suites.",
+    "Sagomak is an independent iOS studio. We design and build focused, beautifully crafted iPhone apps, composed into purposeful product suites.",
   openGraph: {
     title: SITE_NAME,
     description:
-      "An iOS studio building focused apps, crafted in suites.",
+      "An iOS studio building focused apps, composed into purposeful suites.",
     type: "website",
     url: SITE_URL,
   },

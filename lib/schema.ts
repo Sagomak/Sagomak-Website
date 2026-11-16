@@ -17,7 +17,7 @@ import {
  * Schema.org objects, built from the same constants the page renders.
  *
  * Deliberately absent from the Organization: legalName, address,
- * foundingDate, numberOfEmployees, vatID, taxID and telephone. MyElleLab is
+ * foundingDate, numberOfEmployees, vatID, taxID and telephone. Sagomak is
  * not a registered company, and structured data asserting otherwise would be
  * a false claim about a legal entity — machine-readable, and on every page.
  * Omitting a property is always valid; guessing one is not.
@@ -57,7 +57,7 @@ export function blogSeriesSchema(series: BlogSeries) {
   return {
     "@context": "https://schema.org",
     "@type": "Blog",
-    name: `${series.name} — ${BLOG_NAME}`,
+    name: `${series.name} | ${BLOG_NAME}`,
     description: series.description,
     url: absoluteUrl(seriesPath(series)),
     publisher,
@@ -99,7 +99,7 @@ export function blogPostingSchema(post: Post) {
     publisher,
     isPartOf: {
       "@type": "Blog",
-      name: `${post.series.name} — ${BLOG_NAME}`,
+      name: `${post.series.name} | ${BLOG_NAME}`,
       url: absoluteUrl(seriesPath(post.series)),
     },
   };

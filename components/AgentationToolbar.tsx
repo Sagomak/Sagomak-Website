@@ -7,5 +7,5 @@ import { Agentation } from "agentation";
    nothing of it reaches the production site. */
 export function AgentationToolbar() {
   if (process.env.NODE_ENV !== "development") return null;
-  return <Agentation endpoint="http://localhost:4747" appName="MyElleLab" />;
+  return <Agentation endpoint="http://localhost:4747" appName="Sagomak" />;
 }
