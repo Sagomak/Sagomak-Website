@@ -165,7 +165,12 @@ export function SagomakAurora() {
           className="reveal-up mt-[clamp(11rem,32vh,18rem)] max-w-2xl font-sans text-lg leading-relaxed text-ink-700 text-balance md:text-xl"
           style={{ animationDelay: "200ms" }}
         >
-          We are Sagomak, and we develop the next generation of
+          We are{" "}
+          {/* The brand name in the amber scale, umber to gold. */}
+          <span className="bg-gradient-to-r from-amber-800 via-amber-500 to-amber-400 bg-clip-text font-semibold text-transparent">
+            Sagomak
+          </span>
+          , and we develop the next generation of
           human-to-machine interaction software.
         </h1>
 
