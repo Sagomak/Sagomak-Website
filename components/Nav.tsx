@@ -91,10 +91,15 @@ export function Nav() {
             );
           })}
           <li>
-            {/* The contact card at the foot of /about. */}
-            <a href="/about#contact" className={CONTACT}>
-              Contact
-            </a>
+            {/* The bar's one action: the About page, which closes with the
+                contact card. */}
+            <Link
+              href="/about"
+              className={CONTACT}
+              aria-current={pathname.startsWith("/about") ? "page" : undefined}
+            >
+              About
+            </Link>
           </li>
         </ul>
       </nav>
