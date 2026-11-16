@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getPosts } from "@/lib/posts";
+import { suitePath, suites as productSuites } from "@/lib/products";
 import { blogSeries, seriesPath } from "@/lib/series";
 import { BLOG_INDEXABLE, absoluteUrl } from "@/lib/site";
 
@@ -74,5 +75,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   ];
 
-  return [home, suites, about, ...(BLOG_INDEXABLE ? blog : [])];
+  const suitePages: MetadataRoute.Sitemap = productSuites.map((suite) => ({
+    url: absoluteUrl(suitePath(suite)),
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
+
+  return [home, suites, ...suitePages, about, ...(BLOG_INDEXABLE ? blog : [])];
 }

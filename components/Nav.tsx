@@ -12,6 +12,7 @@ import { LogoMark } from "./Logo";
 const links = [
   { href: "/suites", label: "Suites" },
   { href: "/blog", label: "Journal" },
+  { href: "/about", label: "About us" },
 ];
 
 /* 44px tall so each link is a real touch target, not just its text. Every
@@ -58,7 +59,7 @@ export function Nav() {
           {/* The wordmark shows at every width again: with two items on the
               right there is room for it on a 375px phone, which the four-link
               bar did not have. */}
-          <span className="font-serif font-bold tracking-wordmark text-[19px]">
+          <span className="hidden font-serif font-bold tracking-wordmark text-[19px] sm:inline">
             Sagomak
           </span>
         </Link>

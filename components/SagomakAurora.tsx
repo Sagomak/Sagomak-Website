@@ -159,10 +159,6 @@ export function SagomakAurora() {
       </div>
 
       <div className="relative z-10 m-auto flex max-w-5xl flex-col items-center text-center">
-        <p className="label-mono reveal-up" style={{ animationDelay: "60ms" }}>
-          Sagomak · Independent iOS studio
-        </p>
-
         <h1
           id="sagomak-hero-title"
           /* Set at body size, below the cloud: the space the big headline

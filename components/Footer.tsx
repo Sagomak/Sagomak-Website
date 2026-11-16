@@ -28,7 +28,7 @@ import {
 const STUDIO_LINKS = [
   { href: "/suites", label: "Suites" },
   { href: "/blog", label: "Journal" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About us" },
 ];
 
 /** "(E)go" style names carry their icon letter in parentheses. */

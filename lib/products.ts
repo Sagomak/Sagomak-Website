@@ -131,6 +131,16 @@ export const suites: Suite[] = [
   },
 ];
 
+/** Lookup by the suite's url slug (its id). Used by /suites/[suite]. */
+export function findSuite(slug: string): Suite | undefined {
+  return suites.find((suite) => suite.id === slug);
+}
+
+/** The single source of truth for a suite page's href. */
+export function suitePath(suite: Suite) {
+  return `/suites/${suite.id}`;
+}
+
 /** Every product across every suite, flattened. */
 export const allProducts: Product[] = suites.flatMap((suite) => suite.products);
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Mono, DM_Sans, Playfair_Display } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AgentationToolbar } from "@/components/AgentationToolbar";
+import { CursorTrail } from "@/components/CursorTrail";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationSchema } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -65,6 +66,7 @@ export default function RootLayout({
             there is nothing here for a consent banner to gate. The import is
             the App Router path: "@vercel/analytics/react" is the older one
             and warns. */}
+        <CursorTrail />
         <Analytics />
         <AgentationToolbar />
       </body>
