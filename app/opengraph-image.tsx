@@ -18,14 +18,15 @@ export const contentType = OG_CONTENT_TYPE;
 
 const AMBER_TEXT = "#955708";
 
-/* "We are Sagomak, developing the next generation of human-to-machine
-   interaction software." Kept in step with STUDIO_DESCRIPTION in lib/site. */
-const MANTRA: [string, React.CSSProperties][] = [
-  ...["We", "are"].map((w) => [w, {}] as [string, React.CSSProperties]),
-  ["Sagomak,", { color: AMBER_TEXT, fontWeight: 500 }],
-  ...["developing", "the", "next", "generation", "of"].map((w) => [w, {}] as [string, React.CSSProperties]),
-  ["human-to-machine", { fontWeight: 500 }],
-  ...["interaction", "software."].map((w) => [w, {}] as [string, React.CSSProperties]),
+/* The mantra on three set lines, as on the home page:
+   "We are Sagomak," / "developing the next generation of human-to-machine" /
+   "interaction software". */
+type Word = [string, React.CSSProperties];
+const plain = (text: string): Word[] => text.split(" ").map((w) => [w, {}]);
+const MANTRA: Word[][] = [
+  [...plain("We are"), ["Sagomak,", { color: AMBER_TEXT, fontWeight: 500 }]],
+  [...plain("developing the next generation of"), ["human-to-machine", { fontWeight: 500 }]],
+  plain("interaction software"),
 ];
 
 export default async function OpenGraphImage() {
@@ -53,24 +54,26 @@ export default async function OpenGraphImage() {
         <img src={markDataUri()} width={84} height={84} style={{ borderRadius: 20 }} />
         {/* The mantra, as the home page sets it: the name in amber, the
             key phrase in the heavier weight. Satori has no inline layout,
-            so the line is set word by word in a wrapping flex row. */}
+            so each line is a flex row of words. */}
         <div
           style={{
             display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            columnGap: 9,
+            flexDirection: "column",
+            alignItems: "center",
             marginTop: 30,
-            maxWidth: 720,
-            fontSize: 38,
-            lineHeight: 1.35,
+            fontSize: 36,
+            lineHeight: 1.4,
             color: OG_COLORS.ink,
           }}
         >
-          {MANTRA.map(([word, style], i) => (
-            <span key={i} style={style}>
-              {word}
-            </span>
+          {MANTRA.map((line, i) => (
+            <div key={i} style={{ display: "flex", columnGap: 9 }}>
+              {line.map(([word, style], j) => (
+                <span key={j} style={style}>
+                  {word}
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>

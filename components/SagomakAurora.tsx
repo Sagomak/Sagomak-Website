@@ -68,7 +68,7 @@ export function SagomakAurora() {
           id="sagomak-hero-title"
           /* Set at body size, low in the frame: the space above is left to
              the flight. */
-          className="reveal-up mt-[clamp(11rem,32vh,18rem)] max-w-2xl font-sans text-lg leading-relaxed text-ink-700 text-balance md:text-xl"
+          className="reveal-up mt-[clamp(11rem,32vh,18rem)] max-w-3xl font-sans text-lg leading-relaxed text-ink-700 md:text-xl"
           style={{ animationDelay: "200ms" }}
         >
           We are{" "}
@@ -77,16 +77,16 @@ export function SagomakAurora() {
           <span className="bg-gradient-to-r from-amber-800 via-amber-500 to-amber-400 bg-clip-text font-semibold text-transparent dark:from-amber-500 dark:via-amber-300 dark:to-amber-200">
             Sagomak
           </span>
-          ,{/* On phones the line breaks are set by hand: "We are Sagomak," /
-              "developing the next generation of" / "human-to-machine" /
-              "interaction software". From sm up the text wraps on its own. */}
-          {" "}
-          <br className="sm:hidden" />
+          ,{/* Three set lines: "We are Sagomak," / "developing the next
+              generation of human-to-machine" / "interaction software". On
+              phones the long middle line breaks once more, before
+              "human-to-machine". */}
+          <br />
           developing the next generation of{" "}
           <br className="sm:hidden" />
-          <span className="whitespace-nowrap font-semibold text-ink">human-to-machine</span>{" "}
-          <br className="sm:hidden" />
-          interaction software.
+          <span className="whitespace-nowrap font-semibold text-ink">human-to-machine</span>
+          <br />
+          interaction software
         </h1>
 
         <div
