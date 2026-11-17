@@ -4,8 +4,7 @@ import { useState, type FormEvent } from "react";
 
 type Status = "idle" | "sending" | "done" | "invalid" | "error";
 
-const MESSAGES: Record<Exclude<Status, "idle" | "sending">, string> = {
-  done: "You're on the list. We'll write to you as soon as there's something new to try.",
+const MESSAGES: Record<Exclude<Status, "idle" | "sending" | "done">, string> = {
   invalid: "That email address doesn't look right. Please check it and try again.",
   error: "Something went wrong on our side. Please try again in a moment.",
 };
@@ -48,9 +47,17 @@ export function Waitlist() {
       </p>
 
       {status === "done" ? (
-        <p role="status" className="mt-5 font-mono text-sm text-amber-deep">
-          {MESSAGES.done}
-        </p>
+        /* Confirmation card: a plain 1px rule-coloured border, the same line
+           as under the header, rather than the ink cards with hard shadows. */
+        <div
+          role="status"
+          className="mt-5 w-full rounded-[14px] border border-rule bg-white/70 px-6 py-5 text-center backdrop-blur-sm"
+        >
+          <p className="font-sans text-xl font-semibold text-ink">You&rsquo;re on the list.</p>
+          <p className="mt-1.5 font-sans text-base font-semibold text-ink-600 text-balance">
+            We&rsquo;ll write to you as soon as there&rsquo;s something new to try.
+          </p>
+        </div>
       ) : (
         <form
           onSubmit={submit}
