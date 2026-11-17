@@ -7,7 +7,7 @@ import { Nav } from "@/components/Nav";
 export const metadata: Metadata = {
   title: "About | Sagomak",
   description:
-    "Sagomak is an independent iOS studio of five people, building small, focused iPhone apps.",
+    "Sagomak is a studio of five people, developing the next generation of human-to-machine interaction software.",
   alternates: { canonical: "/about" },
 };
 
