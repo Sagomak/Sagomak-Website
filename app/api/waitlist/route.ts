@@ -11,9 +11,10 @@ import { put } from "@vercel/blob";
  * honeypot: a field people never see, which naive bots fill in; a filled
  * honeypot gets a normal-looking success and nothing is stored.
  *
- * Needs BLOB_READ_WRITE_TOKEN, which Vercel adds when the Blob store is
- * connected to the project. Without it the route answers 503 rather than
- * pretending the signup worked.
+ * Needs the Blob store connected to the project: Vercel then sets
+ * BLOB_STORE_ID and the SDK authenticates through OIDC (or, on older
+ * connections, BLOB_READ_WRITE_TOKEN). Without either the route answers 503
+ * rather than pretending the signup worked.
  */
 
 export const runtime = "nodejs";
@@ -37,8 +38,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid_email" }, { status: 400 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    console.error("waitlist: BLOB_READ_WRITE_TOKEN is not set; connect the Blob store to the project");
+  /* A connected store gives either BLOB_STORE_ID (the current default, with
+     the SDK signing in through Vercel OIDC) or a BLOB_READ_WRITE_TOKEN. */
+  if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) {
+    console.error("waitlist: no BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN; connect the Blob store to the project");
     return Response.json({ error: "unavailable" }, { status: 503 });
   }
 
