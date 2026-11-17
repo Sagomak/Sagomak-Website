@@ -106,16 +106,6 @@ export function SagomakAurora() {
         </div>
       </div>
 
-      <div
-        aria-hidden
-        className="reveal-up absolute bottom-8 right-6 hidden flex-col items-center gap-2 md:right-10 lg:flex"
-        style={{ animationDelay: "500ms" }}
-      >
-        <span className="label-mono" style={{ writingMode: "vertical-rl" }}>
-          scroll
-        </span>
-        <span className="h-12 w-px bg-gradient-to-b from-amber to-transparent" />
-      </div>
     </section>
   );
 }
