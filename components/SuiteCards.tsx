@@ -3,13 +3,13 @@ import Link from "next/link";
 
 import { suitePath, suites } from "@/lib/products";
 import { Reveal } from "./Reveal";
+import { ArrowCircle } from "./ui/ArrowCircle";
 
 /**
  * The four suites as ink cards, each opening its own page with the apps.
  * Used under the hero on the home page (h2) and as /suites (h1).
  */
 export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
-  const total = String(suites.length).padStart(2, "0");
 
   return (
     <section
@@ -44,9 +44,9 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
                   className="card-ink group flex h-full flex-col p-6"
                   aria-label={`${suite.name}: ${suite.description} ${count} ${count === 1 ? "app" : "apps"}.`}
                 >
-                  <span className="label-mono">
-                    {String(index + 1).padStart(2, "0")} / {total}
-                  </span>
+                  <h3 className="font-serif text-2xl font-semibold leading-tight text-ink">
+                    {suite.name}
+                  </h3>
 
                   {/* Hand-drawn sketch for the suite: navy ink contour,
                       amber nodes. Decorative; the name and line say it. */}
@@ -58,22 +58,15 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
                     className="mt-4 h-auto w-full"
                   />
 
-                  <h3 className="mt-5 font-serif text-2xl font-semibold leading-tight text-ink">
-                    {suite.name}
-                  </h3>
-                  <p className="mt-2 flex-grow text-[0.9375rem] leading-relaxed text-muted">
+                  <p className="mt-5 flex-grow text-[0.9375rem] leading-relaxed text-muted">
                     {suite.description}
                   </p>
 
                   <div className="mt-6 flex items-center justify-between border-t border-rule pt-4">
-                    <span className="font-mono text-xs text-muted">
-                      {String(count).padStart(2, "0")} {count === 1 ? "app" : "apps"}
-                    </span>
+                    <span className="font-mono text-xs text-muted">Sagomak</span>
                     <span className="inline-flex items-center gap-2 text-[0.9375rem] font-medium text-amber-deep">
                       Explore
-                      <span className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      </span>
+                      <ArrowCircle className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
                     </span>
                   </div>
                 </Link>

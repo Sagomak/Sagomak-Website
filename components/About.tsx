@@ -42,7 +42,7 @@ export function About() {
             <span className="bg-gradient-to-r from-amber-800 via-amber-500 to-amber-400 bg-clip-text font-semibold text-transparent">
               Sagomak
             </span>
-            , we develop the next generation of{" "}
+            , developing the next generation of{" "}
             <span className="whitespace-nowrap font-semibold">human-to-machine</span>{" "}
             interaction software.
           </p>

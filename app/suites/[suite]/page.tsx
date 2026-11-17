@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { ProductCard } from "@/components/ProductCard";
+import { ArrowCircle } from "@/components/ui/ArrowCircle";
 import { findSuite, suitePath, suites } from "@/lib/products";
 import { PostGrid } from "@/components/PostCard";
 import { getPostsInSeries } from "@/lib/posts";
@@ -55,9 +56,7 @@ export default async function SuitePage({
       <section className="pt-[var(--nav-h)]">
         <div className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-24">
           <Link href="/suites" className="link-arrow">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-              <path d="M19 12H5M11 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ArrowCircle direction="left" />
             All suites
           </Link>
 

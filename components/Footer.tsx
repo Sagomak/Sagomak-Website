@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { suites } from "@/lib/products";
 import { cn } from "@/lib/utils";
+import { ArrowCircle } from "./ui/ArrowCircle";
 import {
   CONTACT_EMAIL,
   LINKEDIN_URL,
@@ -20,8 +21,9 @@ import {
  * 2. The ink block: studio line and site links, the apps grouped by suite
  *    (the way the rest of the site is organised), then the legal row.
  *
- * Colour: white for links and names, `muted-ink` (8.30:1 on ink) for
- * secondary text, white/15 for rules. Every link is at least 44px tall so the
+ * Colour: the block is deep umber (amber-900, #3C1E03) from the palette;
+ * parchment for links and names, amber-200 (about 10:1 on umber) for
+ * secondary text, parchment/15 for rules. Every link is at least 44px tall so the
  * lists work as touch targets, not only as text.
  */
 
@@ -37,8 +39,8 @@ function displayName(name: string) {
 }
 
 const LINK =
-  "inline-flex min-h-11 items-center font-sans text-sm text-white transition hover:text-muted-ink " +
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "inline-flex min-h-11 items-center font-sans text-sm text-parchment transition hover:text-amber-200 " +
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200";
 
 const LABEL = "font-mono text-xs font-medium tracking-[0.02em] text-amber";
 
@@ -93,36 +95,25 @@ export function Footer({
                 {CONTACT_EMAIL}
                 {/* A plain arrow, not the external-link arrow: mailto opens the
                   reader's mail app, not another site. */}
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
+                <ArrowCircle />
               </a>
             </section>
           </div>
         </div>
       )}
 
-      <div className="bg-ink text-white">
+      <div className="bg-amber-900 text-parchment">
         <div className="mx-auto max-w-7xl px-6 pt-16 pb-10 md:px-10 md:pt-20">
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
             {/* Studio */}
             <div className="md:col-span-4">
-              <p className="font-serif text-2xl font-bold tracking-wordmark text-white">
+              <p className="font-serif text-2xl font-bold tracking-wordmark text-parchment">
                 {SITE_NAME}
               </p>
               {/* The Organization JSON-LD reads this same constant, so the
                   machine-readable description and the visible one stay one
                   string. */}
-              <p className="mt-3 max-w-xs font-sans text-sm leading-relaxed text-muted-ink">
+              <p className="mt-3 max-w-xs font-sans text-sm leading-relaxed text-amber-200">
                 {STUDIO_DESCRIPTION}
               </p>
 
@@ -195,7 +186,7 @@ export function Footer({
             </nav>
           </div>
 
-          <div className="mt-16 border-t border-white/15 pt-6 font-sans text-xs text-muted-ink">
+          <div className="mt-16 border-t border-parchment/15 pt-6 font-sans text-xs text-amber-200">
             {/* Legal links are unlinked while /privacy, /terms and /company are
                 still placeholders. The routes remain in the repo, noindexed
                 and with no inbound links. To restore them, add a row here in
@@ -212,7 +203,7 @@ export function Footer({
             {/* Required attribution: the site uses iPhone, iOS, App Store and
                 the Apple glyph on the Download buttons. Apple's own wording,
                 including the capital "IOS" for Cisco's mark. */}
-            <p className="mt-4 max-w-3xl leading-relaxed text-muted-ink/80">
+            <p className="mt-4 max-w-3xl leading-relaxed text-amber-200/80">
               Apple, the Apple logo, iPhone, iPad, and App Store are trademarks
               of Apple Inc., registered in the U.S. and other countries. IOS is
               a trademark or registered trademark of Cisco in the U.S. and other
@@ -232,8 +223,8 @@ export function Footer({
  */
 function SlimFooter() {
   return (
-    <footer className="shrink-0 border-t-2 border-ink bg-ink text-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-2 font-sans text-xs text-muted-ink sm:flex-row sm:items-center sm:justify-between md:px-10">
+    <footer className="shrink-0 border-t-2 border-amber-900 bg-amber-900 text-parchment">
+      <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-2 font-sans text-xs text-amber-200 sm:flex-row sm:items-center sm:justify-between md:px-10">
         <p>
           © {new Date().getFullYear()} {SITE_NAME}
         </p>

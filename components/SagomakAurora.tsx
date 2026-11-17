@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { SaturnSupernova, type SaturnLayout } from "@/components/SaturnSupernova";
+import { ArrowCircle } from "@/components/ui/ArrowCircle";
 
 /* 20,000 particles as in the original on wider screens; half on phones, where
    the per-frame work is the cost that matters. */
@@ -103,11 +104,11 @@ export function SagomakAurora() {
             Sagomak
           </span>
           ,{/* On phones the line breaks are set by hand: "We are Sagomak," /
-              "we develop the next generation of" / "human-to-machine" /
+              "developing the next generation of" / "human-to-machine" /
               "interaction software". From sm up the text wraps on its own. */}
           {" "}
           <br className="sm:hidden" />
-          we develop the next generation of{" "}
+          developing the next generation of{" "}
           <br className="sm:hidden" />
           <span className="whitespace-nowrap font-semibold">human-to-machine</span>{" "}
           <br className="sm:hidden" />
@@ -120,7 +121,7 @@ export function SagomakAurora() {
         >
           <Link href="/#suites" className="btn-ink">
             Explore the suites
-            <ArrowIcon />
+            <ArrowCircle />
           </Link>
           <Link href="/blog" className="btn-outline">
             Read the journal
@@ -145,19 +146,3 @@ export function SagomakAurora() {
   );
 }
 
-function ArrowIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}

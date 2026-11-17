@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowCircle } from "@/components/ui/ArrowCircle";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/JsonLd";
@@ -93,23 +94,14 @@ function SeriesCard({ series }: { series: BlogSeries }) {
         >
           {series.name}
         </span>
-        <svg
-          viewBox="0 0 24 24"
+        <ArrowCircle
           className={[
-            "size-4 shrink-0 self-center transition",
+            "self-center transition",
             featured
               ? "text-white/60 group-hover:text-white"
               : "text-muted group-hover:text-ink",
           ].join(" ")}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          <path d="M5 12h14M12 5l7 7-7 7" />
-        </svg>
+        />
       </span>
       <span
         className={[
