@@ -1,22 +1,32 @@
 import { ImageResponse } from "next/og";
 
-import {
-  OG_COLORS,
-  OG_CONTENT_TYPE,
-  OG_SIZE,
-  markDataUri,
-  ogFonts,
-} from "@/lib/og";
+import { OG_COLORS, OG_CONTENT_TYPE, OG_SIZE, markDataUri, ogFonts } from "@/lib/og";
+import { particleFieldDataUri } from "@/lib/og-particles";
 import { SITE_NAME, STUDIO_DESCRIPTION } from "@/lib/site";
 
 /**
  * The site's default link preview. Metadata files cascade, so this covers the
  * homepage, /blog, the series pages and the legal pages, and any post that
  * does not generate one of its own.
+ *
+ * The mark and the studio line over an amber particle vortex, the still
+ * version of the home page's Cosmic Odyssey.
  */
 export const alt = `${SITE_NAME}. ${STUDIO_DESCRIPTION}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
+
+const AMBER_TEXT = "#955708";
+
+/* "We are Sagomak, developing the next generation of human-to-machine
+   interaction software." Kept in step with STUDIO_DESCRIPTION in lib/site. */
+const MANTRA: [string, React.CSSProperties][] = [
+  ...["We", "are"].map((w) => [w, {}] as [string, React.CSSProperties]),
+  ["Sagomak,", { color: AMBER_TEXT, fontWeight: 500 }],
+  ...["developing", "the", "next", "generation", "of"].map((w) => [w, {}] as [string, React.CSSProperties]),
+  ["human-to-machine", { fontWeight: 500 }],
+  ...["interaction", "software."].map((w) => [w, {}] as [string, React.CSSProperties]),
+];
 
 export default async function OpenGraphImage() {
   return new ImageResponse(
@@ -35,37 +45,33 @@ export default async function OpenGraphImage() {
         }}
       >
         <img
-          src={markDataUri()}
-          width={96}
-          height={96}
-          style={{ borderRadius: 22, marginBottom: 4 }}
+          src={particleFieldDataUri()}
+          width={OG_SIZE.width}
+          height={OG_SIZE.height}
+          style={{ position: "absolute", top: 0, left: 0 }}
         />
+        <img src={markDataUri()} width={84} height={84} style={{ borderRadius: 20 }} />
+        {/* The mantra, as the home page sets it: the name in amber, the
+            key phrase in the heavier weight. Satori has no inline layout,
+            so the line is set word by word in a wrapping flex row. */}
         <div
           style={{
-            marginTop: 34,
-            fontFamily: "Playfair Display",
-            fontWeight: 700,
-            fontSize: 76,
-            letterSpacing: "-0.015em",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            columnGap: 9,
+            marginTop: 30,
+            maxWidth: 720,
+            fontSize: 38,
+            lineHeight: 1.35,
             color: OG_COLORS.ink,
           }}
         >
-          {SITE_NAME}
-        </div>
-        {/* The post cards' eyebrow, in the middle of a centred layout rather
-            than at the top of a panel: same Geist 500, same 0.12em, same
-            muted ink, so the two images read as one family. It is also how
-            the site sets this line in the hero. */}
-        <div
-          style={{
-            marginTop: 22,
-            fontSize: 21,
-            fontWeight: 500,
-            letterSpacing: "0.12em",
-            color: OG_COLORS.muted,
-          }}
-        >
-          SMALL PIECES. ONE POINT OF VIEW.
+          {MANTRA.map(([word, style], i) => (
+            <span key={i} style={style}>
+              {word}
+            </span>
+          ))}
         </div>
       </div>
     ),
