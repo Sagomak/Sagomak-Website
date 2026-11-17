@@ -23,9 +23,9 @@ import * as THREE from "three";
 
 /* The original's tuned parameters. */
 const FLIGHT_SPEED = 0.52;
-/* Global clock rate: the whole flight (travel, sway, morphs) runs at 40%,
+/* Global clock rate: the whole flight (travel, sway, morphs) runs at 30%,
    a calm drift rather than a rush. */
-const TIME_SCALE = 0.4;
+const TIME_SCALE = 0.3;
 const MANUAL_STAGE = 0;
 const CAM_SWAY = 0.5;
 const APERTURE = 1;
