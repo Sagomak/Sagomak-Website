@@ -2,7 +2,8 @@
  * The arrow used on every text-plus-arrow control: a small arrow inside a
  * thin circle, both in the current text colour, so it follows each button's
  * own colour (amber on cards, paper on ink buttons). Decorative: the button's
- * text carries the meaning.
+ * text carries the meaning. A ring pulses out of the circle on a slow loop
+ * (.arrow-pulse in globals.css), so every such control invites a click.
  */
 export function ArrowCircle({
   direction = "right",
@@ -14,7 +15,7 @@ export function ArrowCircle({
   return (
     <span
       aria-hidden
-      className={`inline-grid size-7 shrink-0 place-items-center rounded-full border border-current ${className}`}
+      className={`arrow-pulse relative inline-grid size-7 shrink-0 place-items-center rounded-full border border-current ${className}`}
     >
       <svg
         viewBox="0 0 24 24"
