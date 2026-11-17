@@ -4,6 +4,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { SaturnSupernova, type SaturnLayout } from "@/components/SaturnSupernova";
+import { Waitlist } from "@/components/Waitlist";
 
 /* 20,000 particles as in the original on wider screens; half on phones, where
    the per-frame work is the cost that matters. */
@@ -112,6 +113,8 @@ export function SagomakAurora() {
           <br className="sm:hidden" />
           interaction software.
         </h1>
+
+        <Waitlist />
 
       </div>
 
