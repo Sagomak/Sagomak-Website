@@ -24,13 +24,36 @@ function readTheme(): Theme | null {
   return t === "dark" || t === "light" ? t : null;
 }
 
+/* The saved choice, else the system preference: what THEME_SCRIPT picks. */
+function resolveTheme(): Theme {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    /* Storage blocked: fall through to the system preference. */
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+/* If React has to re-render the document on the client (a hydration
+   mismatch does this), it drops the attribute the head script set. Put it
+   back, without saving anything. */
+function ensureTheme(): Theme {
+  const current = readTheme();
+  if (current) return current;
+  const theme = resolveTheme();
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+  return theme;
+}
+
 /** The current theme, or null on the server and before hydration. */
 export function useTheme(): Theme | null {
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    setTheme(readTheme());
-    const observer = new MutationObserver(() => setTheme(readTheme()));
+    setTheme(ensureTheme());
+    const observer = new MutationObserver(() => setTheme(ensureTheme()));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => observer.disconnect();
   }, []);
