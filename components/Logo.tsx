@@ -13,14 +13,25 @@ export function LogoMark({
   size?: number;
   className?: string;
 }) {
+  /* Navy dots on parchment, parchment dots on ink: the theme picks one. */
   return (
-    <Image
-      src="/sagomak-icon.svg"
-      width={size}
-      height={size}
-      alt="Sagomak logo"
-      priority
-      className={`inline-block ${className}`}
-    />
+    <>
+      <Image
+        src="/sagomak-icon.svg"
+        width={size}
+        height={size}
+        alt="Sagomak logo"
+        priority
+        className={`inline-block dark:hidden ${className}`}
+      />
+      <Image
+        src="/sagomak-icon-dark.svg"
+        width={size}
+        height={size}
+        alt="Sagomak logo"
+        priority
+        className={`hidden dark:inline-block ${className}`}
+      />
+    </>
   );
 }

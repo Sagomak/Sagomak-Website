@@ -18,7 +18,7 @@ export const SITE_NAME = "Sagomak";
 
 /** The studio line the footer prints under the wordmark. */
 export const STUDIO_DESCRIPTION =
-  "We are Sagomak, we develop the next generation of human-to-machine interaction software.";
+  "We are Sagomak, developing the next generation of human-to-machine interaction software.";
 
 export const LINKEDIN_URL = "https://www.linkedin.com/company/myellelab/";
 export const CONTACT_EMAIL = "hello@myellelab.com";

@@ -1,25 +1,33 @@
 import type { Config } from "tailwindcss";
 
+const v = (name: string) => `rgb(var(--rgb-${name}) / <alpha-value>)`;
+
 const config: Config = {
+  /* Dark mode keys off <html data-theme="dark">, set before paint by the
+     inline script in app/layout.tsx. */
+  darkMode: ["selector", '[data-theme="dark"]'],
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         /* Version 1 of leonardoferhati.com: ink on technical paper, with an
            amber accent and its brown scale. */
+        /* The semantic tokens are CSS variables (globals.css), so the dark
+           theme inverts them in one place: ink becomes parchment, parchment
+           becomes the darkest ink. Amber stays amber. */
         ink: {
-          DEFAULT: "#0A0F1E", // near-black with a blue undertone
-          50: "#F2F4F8",
-          100: "#E4E8F0",
-          200: "#C8D0E0",
-          300: "#9AAABE",
-          400: "#6B7E9B",
-          500: "#4A5C7A",
-          600: "#2E3F5C",
-          700: "#1C2B45",
-          800: "#111D35",
-          900: "#0A0F1E",
-          950: "#05090F",
+          DEFAULT: v("ink"),
+          50: v("ink-50"),
+          100: v("ink-100"),
+          200: v("ink-200"),
+          300: v("ink-300"),
+          400: v("ink-400"),
+          500: v("ink-500"),
+          600: v("ink-600"),
+          700: v("ink-700"),
+          800: v("ink-800"),
+          900: v("ink-900"),
+          950: v("ink-950"),
         },
         amber: {
           DEFAULT: "#E8A020",
@@ -33,18 +41,18 @@ const config: Config = {
           700: "#844809",
           800: "#603206",
           900: "#3C1E03",
-          deep: "#955708", // text-safe amber on parchment, 5.3:1
+          deep: v("amber-deep"), // text-safe amber: #955708 on parchment, #F0C44A on ink
         },
         parchment: {
           DEFAULT: "#F7F5F0",
           dark: "#EDEAE3",
         },
         /* Semantic aliases the components were written against. */
-        canvas: "#F7F5F0", // parchment
-        surface: "#FFFFFF",
-        muted: "#4A5C7A", // ink-500, 6.3:1 on parchment
-        rule: "#E2DDD3",
-        wisp: "#FAEECA", // amber-100
+        canvas: v("canvas"), // parchment / darkest ink
+        surface: v("surface"),
+        muted: v("muted"),
+        rule: v("rule"),
+        wisp: v("wisp"),
         midnight: "#05090F",
         "muted-ink": "#C8D0E0", // ink-200, secondary text on ink
       },

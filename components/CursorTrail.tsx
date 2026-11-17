@@ -42,7 +42,8 @@ export function CursorTrail() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const ink =
+    /* Read per frame so the trail follows a theme switch. */
+    const inkColor = () =>
       getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() ||
       "#0a0f1e";
 
@@ -55,6 +56,7 @@ export function CursorTrail() {
 
     const draw = (now: number) => {
       frame = 0;
+      const ink = inkColor();
       while (points.length > 0 && now - points[0].t > LIFETIME) points.shift();
       ctx.clearRect(0, 0, width, height);
 

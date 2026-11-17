@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { AgentationToolbar } from "@/components/AgentationToolbar";
 import { CursorTrail } from "@/components/CursorTrail";
 import { JsonLd } from "@/components/JsonLd";
+import { THEME_SCRIPT } from "@/components/theme";
 import { organizationSchema } from "@/lib/schema";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -69,7 +70,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      className={`${sans.variable} ${serif.variable} ${mono.variable}`}
+      /* The theme script sets data-theme before React hydrates. */
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Light or dark before first paint: the saved choice, else the
+            system preference. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-canvas text-ink font-sans antialiased">
         {/* Studio identity, on every page. Kept to what is verifiable: name,
             url, logo, description, LinkedIn. No legal entity, address or

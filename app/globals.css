@@ -21,6 +21,64 @@
   --border-strong: rgba(10, 15, 30, 0.2);
   --nav-h: 4rem; /* the fixed header is h-16 at every breakpoint */
   --reveal-rise: 20px; /* how far .reveal lifts as it fades in */
+  --canvas-rgb: 247, 245, 240; /* for translucent paper glows */
+  --outline: #c8d0e0;
+  /* Channel triplets behind the Tailwind tokens (tailwind.config.ts). */
+  --rgb-ink: 10 15 30;
+  --rgb-ink-50: 242 244 248;
+  --rgb-ink-100: 228 232 240;
+  --rgb-ink-200: 200 208 224;
+  --rgb-ink-300: 154 170 190;
+  --rgb-ink-400: 107 126 155;
+  --rgb-ink-500: 74 92 122;
+  --rgb-ink-600: 46 63 92;
+  --rgb-ink-700: 28 43 69;
+  --rgb-ink-800: 17 29 53;
+  --rgb-ink-900: 10 15 30;
+  --rgb-ink-950: 5 9 15;
+  --rgb-canvas: 247 245 240;
+  --rgb-surface: 255 255 255;
+  --rgb-muted: 74 92 122;
+  --rgb-rule: 226 221 211;
+  --rgb-wisp: 250 238 202;
+  --rgb-amber-deep: 149 87 8;
+}
+
+/* Dark mode: the brand palette inverted. Parchment becomes the darkest ink,
+   ink becomes parchment, amber stays the accent. */
+[data-theme="dark"] {
+  --canvas: #05090f;
+  --canvas-dark: #0a0f1e;
+  --surface: #0a0f1e;
+  --ink: #f7f5f0;
+  --ink-mid: #c8d0e0;
+  --muted: #9aaabe;
+  --rule: #1c2b45;
+  --wisp: #3c1e03;
+  --amber-text: #f0c44a;
+  --success-text: #4ade80;
+  --border: rgba(247, 245, 240, 0.12);
+  --border-strong: rgba(247, 245, 240, 0.24);
+  --canvas-rgb: 5, 9, 15;
+  --outline: #2e3f5c;
+  --rgb-ink: 247 245 240;
+  --rgb-ink-50: 5 9 15;
+  --rgb-ink-100: 10 15 30;
+  --rgb-ink-200: 28 43 69;
+  --rgb-ink-300: 46 63 92;
+  --rgb-ink-400: 107 126 155;
+  --rgb-ink-500: 154 170 190;
+  --rgb-ink-600: 200 208 224;
+  --rgb-ink-700: 228 232 240;
+  --rgb-ink-800: 242 244 248;
+  --rgb-ink-900: 247 245 240;
+  --rgb-ink-950: 255 255 255;
+  --rgb-canvas: 5 9 15;
+  --rgb-surface: 10 15 30;
+  --rgb-muted: 154 170 190;
+  --rgb-rule: 28 43 69;
+  --rgb-wisp: 60 30 3;
+  --rgb-amber-deep: 240 196 74;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -46,6 +104,12 @@ html {
   overscroll-behavior-y: none;
 }
 
+/* Colours ease across when the theme switches. */
+body,
+header {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
 ::selection {
   background: rgba(232, 160, 32, 0.2);
   color: var(--ink);
@@ -60,8 +124,8 @@ html {
   height: 22%;
   background: linear-gradient(
     to bottom,
-    rgba(247, 245, 240, 0) 0%,
-    rgba(247, 245, 240, 0.72) 55%,
+    rgba(var(--canvas-rgb), 0) 0%,
+    rgba(var(--canvas-rgb), 0.72) 55%,
     var(--canvas) 100%
   );
 }
@@ -79,6 +143,27 @@ html {
   background:
     radial-gradient(ellipse 55% 45% at 50% 50%, rgba(247, 245, 240, 0.92), rgba(247, 245, 240, 0.4) 60%, transparent 80%),
     var(--canvas);
+}
+
+/* In dark mode the hero is the Cosmic Odyssey on the darkest ink: a faint
+   navy lift where the flight heads, and a vignette over the canvas. */
+[data-theme="dark"] .sagomak-aurora {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, #0a0f1e 0%, #05090f 70%),
+    #05090f;
+}
+
+[data-theme="dark"] .sagomak-aurora-canvas {
+  opacity: 1;
+}
+
+[data-theme="dark"] .sagomak-aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgba(5, 9, 15, 0.85) 100%);
 }
 
 .sagomak-aurora-canvas {
@@ -188,10 +273,10 @@ html {
    edge itself stays. */
 @layer components {
   .card-edge {
-    @apply border-2 border-ink shadow-[6px_6px_0_0_theme(colors.ink.DEFAULT)] transition duration-200;
+    @apply border-2 border-ink shadow-[6px_6px_0_0_var(--ink)] transition duration-200;
   }
   .card-edge:hover {
-    @apply -translate-x-0.5 -translate-y-0.5 shadow-[8px_8px_0_0_theme(colors.ink.DEFAULT)];
+    @apply -translate-x-0.5 -translate-y-0.5 shadow-[8px_8px_0_0_var(--ink)];
   }
   @media (prefers-reduced-motion: reduce) {
     .card-edge,
@@ -405,17 +490,17 @@ html:has(.home-screen) {
   }
   .btn-ink:hover {
     background: #cc8010;
-    color: var(--ink);
+    color: #0a0f1e;
   }
   .btn-amber {
     background: #cc8010;
-    color: var(--ink);
+    color: #0a0f1e;
   }
   .btn-amber:hover {
     background: var(--amber);
   }
   .btn-outline {
-    border: 1px solid #c8d0e0;
+    border: 1px solid var(--outline);
     color: var(--ink-mid);
   }
   .btn-outline:hover {

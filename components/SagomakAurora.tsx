@@ -99,17 +99,17 @@ export function SagomakAurora() {
         >
           We are{" "}
           {/* The brand name in the amber scale, umber to gold. */}
-          <span className="bg-gradient-to-r from-amber-800 via-amber-500 to-amber-400 bg-clip-text font-semibold text-transparent">
+          <span className="bg-gradient-to-r from-amber-800 via-amber-500 to-amber-400 bg-clip-text font-semibold text-transparent dark:from-amber-500 dark:via-amber-300 dark:to-amber-200">
             Sagomak
           </span>
           ,{/* On phones the line breaks are set by hand: "We are Sagomak," /
-              "we develop the next generation of" / "human-to-machine" /
+              "developing the next generation of" / "human-to-machine" /
               "interaction software". From sm up the text wraps on its own. */}
           {" "}
           <br className="sm:hidden" />
-          we develop the next generation of{" "}
+          developing the next generation of{" "}
           <br className="sm:hidden" />
-          <span className="whitespace-nowrap font-semibold">human-to-machine</span>{" "}
+          <span className="whitespace-nowrap font-semibold text-ink">human-to-machine</span>{" "}
           <br className="sm:hidden" />
           interaction software.
         </h1>
