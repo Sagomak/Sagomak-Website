@@ -6,7 +6,7 @@ import { CursorTrail } from "@/components/CursorTrail";
 import { JsonLd } from "@/components/JsonLd";
 import { THEME_SCRIPT } from "@/components/theme";
 import { organizationSchema } from "@/lib/schema";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, STUDIO_DESCRIPTION } from "@/lib/site";
 import "./globals.css";
 
 /* The three faces ship with the site (app/fonts, Latin, SIL OFL 1.1 via
@@ -47,12 +47,11 @@ const mono = localFont({
 
 export const metadata: Metadata = {
   title: "Sagomak: An independent iOS studio",
-  description:
-    "Sagomak is an independent iOS studio. We design and build focused, beautifully crafted iPhone apps, composed into purposeful product suites.",
+  /* The studio mantra, also what link previews show under the title. */
+  description: STUDIO_DESCRIPTION,
   openGraph: {
     title: SITE_NAME,
-    description:
-      "An iOS studio building focused apps, composed into purposeful suites.",
+    description: STUDIO_DESCRIPTION,
     type: "website",
     url: SITE_URL,
   },
