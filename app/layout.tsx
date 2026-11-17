@@ -46,7 +46,7 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Sagomak: An independent iOS studio",
+  title: "Sagomak: Human-to-machine interaction software",
   /* The studio mantra, also what link previews show under the title. */
   description: STUDIO_DESCRIPTION,
   openGraph: {
