@@ -90,6 +90,28 @@ html {
   width: 100% !important;
 }
 
+/* The dark hero for the Cosmic Odyssey flight: the palette's darkest ink,
+   a faint navy lift at the centre where the flight heads, and a vignette
+   over the canvas so particles fade out at the edges. */
+.sagomak-cosmos {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, #0a0f1e 0%, #05090f 70%),
+    #05090f;
+}
+
+.sagomak-cosmos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 55%, rgba(5, 9, 15, 0.85) 100%);
+}
+
+.sagomak-cosmos-canvas canvas {
+  height: 100% !important;
+  width: 100% !important;
+}
+
 /* Reveal-on-scroll */
 .reveal {
   opacity: 0;
