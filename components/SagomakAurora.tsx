@@ -93,7 +93,7 @@ export function SagomakAurora() {
           className="reveal-up mt-9 flex flex-wrap justify-center gap-2.5"
           style={{ animationDelay: "320ms" }}
         >
-          <Link href="/#suites" className="btn-ink">
+          <Link href="/suites" className="btn-ink">
             Explore the suites
             <ArrowCircle />
           </Link>
