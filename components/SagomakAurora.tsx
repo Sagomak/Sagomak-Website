@@ -1,20 +1,30 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { CosmicOdyssey } from "@/components/CosmicOdyssey";
+import { SaturnSupernova, type SaturnLayout } from "@/components/SaturnSupernova";
+import { useTheme } from "@/components/theme";
 import { ArrowCircle } from "@/components/ui/ArrowCircle";
 
-/* 20,000 particles as in the original on wider screens; half on phones, where
-   the per-frame work is the cost that matters. */
+/* 20,000 particles as in the originals on wider screens; half on phones,
+   where the per-frame work is the cost that matters. */
 function useParticleCount() {
   const [count, setCount] = useState(20_000);
   useEffect(() => {
     setCount(window.matchMedia("(max-width: 767px)").matches ? 10_000 : 20_000);
   }, []);
   return count;
+}
+
+/* Hands the canvas's invalidate() out, so a static (reduced motion) frame can
+   be redrawn when the layout changes. */
+function InvalidateBridge({ onReady }: { onReady: (fn: () => void) => void }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => onReady(invalidate), [invalidate, onReady]);
+  return null;
 }
 
 function useReducedMotion() {
@@ -33,43 +43,90 @@ function useReducedMotion() {
 }
 
 /**
- * The home hero: the Cosmic Eye to Multiverse Odyssey flight, full bleed, on
- * the palette's darkest ink, with the studio line and actions over it in
- * light type. (The Saturn supernova, components/SaturnSupernova.tsx, is kept
- * for the parchment version of this hero.)
+ * The home hero. One section, two scenes, chosen by the theme: in light mode
+ * the Saturn supernova in amber on parchment, framed in the open space above
+ * the studio line; in dark mode the Cosmic Odyssey flight, full bleed, on the
+ * palette's darkest ink. The type and actions follow the theme through the
+ * colour tokens. The canvas mounts once the theme is known, so the first
+ * paint never shows the wrong scene.
  */
 export function SagomakAurora() {
+  const theme = useTheme();
   const reduceMotion = useReducedMotion();
   const count = useParticleCount();
+  const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const layout = useRef<SaturnLayout>({ centerY: 300, gap: 320 });
+  const invalidateRef = useRef<() => void>(() => {});
+
+  /* The planet sits in the open space between the header and the studio
+     line, so measure that space and keep it current on resize. */
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const title = titleRef.current;
+    if (!section || !title) return;
+    const measure = () => {
+      const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) * 16 || 64;
+      const top = section.getBoundingClientRect().top;
+      const titleTop = title.getBoundingClientRect().top - top;
+      const start = navH + 12;
+      const end = Math.max(start + 120, titleTop - 20);
+      layout.current = { centerY: (start + end) / 2, gap: end - start };
+      invalidateRef.current();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(section);
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       aria-labelledby="sagomak-hero-title"
-      className="sagomak-cosmos relative isolate grid min-h-dvh overflow-hidden px-6 pb-16 pt-[calc(var(--nav-h)+4rem)] md:px-10"
+      className="sagomak-aurora relative isolate grid min-h-dvh overflow-hidden px-6 pb-16 pt-[calc(var(--nav-h)+4rem)] md:px-10"
     >
-      <div aria-hidden className="sagomak-cosmos-canvas absolute inset-0">
-        <Canvas
-          camera={{ position: [0, 0, 100], fov: 60, near: 0.5, far: 1000 }}
-          dpr={[1, 1.6]}
-          frameloop={reduceMotion ? "demand" : "always"}
-          gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
-        >
-          <CosmicOdyssey count={count} reduceMotion={reduceMotion} />
-        </Canvas>
+      <div aria-hidden className="sagomak-aurora-canvas absolute inset-0">
+        {theme === "dark" && (
+          <Canvas
+            key="cosmos"
+            camera={{ position: [0, 0, 100], fov: 60, near: 0.5, far: 1000 }}
+            dpr={[1, 1.6]}
+            frameloop={reduceMotion ? "demand" : "always"}
+            gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
+          >
+            <CosmicOdyssey count={count} reduceMotion={reduceMotion} />
+          </Canvas>
+        )}
+        {theme === "light" && (
+          <Canvas
+            key="saturn"
+            camera={{ position: [0, 0, 170], fov: 60, near: 1, far: 2000 }}
+            dpr={[1, 1.6]}
+            frameloop={reduceMotion ? "demand" : "always"}
+            gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
+          >
+            <InvalidateBridge onReady={(fn) => (invalidateRef.current = fn)} />
+            <SaturnSupernova count={count} reduceMotion={reduceMotion} layout={layout} />
+          </Canvas>
+        )}
       </div>
 
       <div className="relative z-10 m-auto flex max-w-5xl flex-col items-center text-center">
         <h1
+          ref={titleRef}
           id="sagomak-hero-title"
-          /* Set at body size, low in the frame: the centre is left to the
-             flight, which always heads for the middle of the screen. */
-          className="reveal-up mt-[clamp(11rem,32vh,18rem)] max-w-2xl font-sans text-lg leading-relaxed text-parchment/85 text-balance md:text-xl"
+          /* Set at body size, low in the frame: the space above is left to
+             the planet in light mode and to the flight in dark mode. */
+          className="reveal-up mt-[clamp(11rem,32vh,18rem)] max-w-2xl font-sans text-lg leading-relaxed text-ink-700 text-balance md:text-xl"
           style={{ animationDelay: "200ms" }}
         >
           We are{" "}
-          {/* The brand name in the amber scale, lifted for the dark ground. */}
-          <span className="bg-gradient-to-r from-amber-500 via-amber-300 to-amber-200 bg-clip-text font-semibold text-transparent">
+          {/* The brand name in the amber scale, umber to gold, lifted on the
+              dark ground. */}
+          <span className="bg-gradient-to-r from-amber-800 via-amber-500 to-amber-400 bg-clip-text font-semibold text-transparent dark:from-amber-500 dark:via-amber-300 dark:to-amber-200">
             Sagomak
           </span>
           ,{/* On phones the line breaks are set by hand: "We are Sagomak," /
@@ -79,7 +136,7 @@ export function SagomakAurora() {
           <br className="sm:hidden" />
           developing the next generation of{" "}
           <br className="sm:hidden" />
-          <span className="whitespace-nowrap font-semibold text-parchment">human-to-machine</span>{" "}
+          <span className="whitespace-nowrap font-semibold text-ink">human-to-machine</span>{" "}
           <br className="sm:hidden" />
           interaction software.
         </h1>
@@ -88,14 +145,14 @@ export function SagomakAurora() {
           className="reveal-up mt-9 flex flex-wrap justify-center gap-2.5"
           style={{ animationDelay: "320ms" }}
         >
-          <Link href="/#suites" className="btn-amber">
+          <Link href="/#suites" className="btn-ink">
             Explore the suites
             <ArrowCircle />
           </Link>
-          <Link href="/blog" className="btn-outline border-parchment/30 text-parchment/85 hover:border-amber hover:text-amber-200">
+          <Link href="/blog" className="btn-outline">
             Read the journal
           </Link>
-          <Link href="/about" className="btn-outline border-parchment/30 text-parchment/85 hover:border-amber hover:text-amber-200">
+          <Link href="/about" className="btn-outline">
             About the studio
           </Link>
         </div>
@@ -106,7 +163,7 @@ export function SagomakAurora() {
         className="reveal-up absolute bottom-8 right-6 hidden flex-col items-center gap-2 md:right-10 lg:flex"
         style={{ animationDelay: "500ms" }}
       >
-        <span className="font-mono text-sm font-medium text-amber" style={{ writingMode: "vertical-rl" }}>
+        <span className="label-mono" style={{ writingMode: "vertical-rl" }}>
           scroll
         </span>
         <span className="h-12 w-px bg-gradient-to-b from-amber to-transparent" />

@@ -354,7 +354,7 @@ export function WorksWheel({
                 {/* The frame: mat, ink border, hard offset shadow - the same
                     edge the blog cards and the Contact pill carry. */}
                 <span
-                  className="relative block size-full rounded-xl border-2 border-ink bg-surface shadow-[6px_6px_0_0_theme(colors.ink.DEFAULT)]"
+                  className="relative block size-full rounded-xl border-2 border-ink bg-surface shadow-[6px_6px_0_0_var(--ink)]"
                   style={{ padding: metrics.mat }}
                 >
                   <span className="relative block size-full overflow-hidden rounded-md bg-ink">

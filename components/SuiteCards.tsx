@@ -55,7 +55,15 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
                     alt=""
                     width={240}
                     height={160}
-                    className="mt-4 h-auto w-full"
+                    className="mt-4 h-auto w-full dark:hidden"
+                  />
+                  {/* The same sketch in parchment ink for the dark theme. */}
+                  <Image
+                    src={`/illustrations/suite-${suite.id}-dark.svg`}
+                    alt=""
+                    width={240}
+                    height={160}
+                    className="mt-4 hidden h-auto w-full dark:block"
                   />
 
                   <p className="mt-5 flex-grow text-[0.9375rem] leading-relaxed text-muted">

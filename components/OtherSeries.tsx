@@ -80,7 +80,7 @@ function SeriesLink({ series }: { series: BlogSeries }) {
         <span
           className={[
             "font-serif text-xl font-semibold leading-snug tracking-wordmark",
-            featured ? "text-white" : "text-ink",
+            featured ? "text-canvas" : "text-ink",
           ].join(" ")}
         >
           {series.name}

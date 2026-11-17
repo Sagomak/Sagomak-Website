@@ -23,8 +23,11 @@ import * as THREE from "three";
 
 /* The original's tuned parameters. */
 const FLIGHT_SPEED = 0.52;
+/* Global clock rate: the whole flight (travel, sway, morphs) runs at 40%,
+   a calm drift rather than a rush. */
+const TIME_SCALE = 0.4;
 const MANUAL_STAGE = 0;
-const CAM_SWAY = 1;
+const CAM_SWAY = 0.5;
 const APERTURE = 1;
 const VIBRANCE = 1.2;
 
@@ -106,7 +109,7 @@ export function CosmicOdyssey({ count, reduceMotion }: { count: number; reduceMo
 
   useFrame((state) => {
     material.uniforms.uPx.value = 2.2 * state.viewport.dpr;
-    const time = reduceMotion ? 0 : state.clock.getElapsedTime();
+    const time = reduceMotion ? 0 : state.clock.getElapsedTime() * TIME_SCALE;
     const follow = reduceMotion ? 1 : 0.1;
     const journey = time * FLIGHT_SPEED + MANUAL_STAGE;
 

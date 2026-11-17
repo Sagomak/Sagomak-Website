@@ -75,7 +75,7 @@ export function Footer({
             <section
               id="contact"
               aria-labelledby="contact-title"
-              className="scroll-mt-24 rounded-2xl border-2 border-ink bg-surface p-6 shadow-[5px_5px_0_0_theme(colors.ink.DEFAULT)] md:flex md:items-center md:justify-between md:gap-10 md:p-10"
+              className="scroll-mt-24 rounded-2xl border-2 border-ink bg-surface p-6 shadow-[5px_5px_0_0_var(--ink)] md:flex md:items-center md:justify-between md:gap-10 md:p-10"
             >
               <div>
                 <h2
@@ -90,7 +90,7 @@ export function Footer({
               </div>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="mt-6 inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-6 font-sans text-sm font-semibold text-white transition hover:bg-ink/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:mt-0 md:w-auto"
+                className="mt-6 inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-6 font-sans text-sm font-semibold text-canvas transition hover:bg-ink/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:mt-0 md:w-auto"
               >
                 {CONTACT_EMAIL}
                 {/* A plain arrow, not the external-link arrow: mailto opens the

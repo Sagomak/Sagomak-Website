@@ -89,7 +89,7 @@ function SeriesCard({ series }: { series: BlogSeries }) {
         <span
           className={[
             "font-serif text-xl md:text-2xl font-semibold tracking-wordmark",
-            featured ? "text-white" : "text-ink",
+            featured ? "text-canvas" : "text-ink",
           ].join(" ")}
         >
           {series.name}
@@ -98,7 +98,7 @@ function SeriesCard({ series }: { series: BlogSeries }) {
           className={[
             "self-center transition",
             featured
-              ? "text-white/60 group-hover:text-white"
+              ? "text-canvas/60 group-hover:text-canvas"
               : "text-muted group-hover:text-ink",
           ].join(" ")}
         />

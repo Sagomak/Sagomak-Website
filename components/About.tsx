@@ -4,7 +4,7 @@ import styles from "./FounderDock.module.css";
 /* Each founder gets a step of the amber scale, ink through pale gold, with
    ink or paper initials chosen for contrast on that fill. */
 const team = [
-  { initials: "LF", fill: "bg-ink text-parchment" },
+  { initials: "LF", fill: "bg-ink text-canvas" },
   { initials: "DF", fill: "bg-amber-800 text-parchment" },
   { initials: "LC", fill: "bg-amber-600 text-ink" },
   { initials: "GR", fill: "bg-amber-400 text-ink" },
@@ -57,7 +57,7 @@ export function About() {
                       accessible name. The tooltip repeats them in CSS-adjacent
                       markup because generated content is not reliably exposed. */}
                   <div
-                    className={`size-12 rounded-full border-2 border-ink ${fill} grid place-items-center font-mono text-sm font-medium shadow-[2px_2px_0_0_theme(colors.ink.DEFAULT)] ${styles.disc}`}
+                    className={`size-12 rounded-full border-2 border-ink ${fill} grid place-items-center font-mono text-sm font-medium shadow-[2px_2px_0_0_var(--ink)] ${styles.disc}`}
                   >
                     {initials}
                   </div>
