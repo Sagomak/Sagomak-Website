@@ -26,13 +26,6 @@ const LINK =
 const LINK_IDLE = "text-muted hover:text-ink after:bg-ink/25 hover:after:bg-ink";
 const LINK_ACTIVE = "font-medium text-ink after:bg-ink";
 
-/* Contact is the one action in the bar, so it is drawn as one: a small pill
-   with the cards' hard edge, scaled down (3px offset for a 40px control). */
-const CONTACT =
-  "ml-1 inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-surface px-3.5 sm:px-4 font-medium text-ink " +
-  "shadow-[3px_3px_0_0_var(--ink)] transition duration-200 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_0_var(--ink)] " +
-  "motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 " +
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 
 export function Nav() {
   const pathname = usePathname();
@@ -92,18 +85,18 @@ export function Nav() {
             );
           })}
           <li>
-            <ThemeToggle />
-          </li>
-          <li>
-            {/* The bar's one action: the About page, which closes with the
-                contact card. */}
+            {/* About is a plain link like the others now, no pill. */}
             <Link
               href="/about"
-              className={CONTACT}
+              className={`${LINK} ${pathname.startsWith("/about") ? LINK_ACTIVE : LINK_IDLE}`}
               aria-current={pathname.startsWith("/about") ? "page" : undefined}
             >
               About
             </Link>
+          </li>
+          {/* The light/dark switch closes the bar, at the far right. */}
+          <li className="ml-1">
+            <ThemeToggle />
           </li>
         </ul>
       </nav>

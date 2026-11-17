@@ -69,7 +69,17 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export function CosmicOdyssey({ count, reduceMotion }: { count: number; reduceMotion: boolean }) {
+export function CosmicOdyssey({
+  count,
+  reduceMotion,
+  light = false,
+}: {
+  count: number;
+  reduceMotion: boolean;
+  /* On parchment: normal blending and deeper ambers, since adding light
+     to a light ground would wash the particles out. */
+  light?: boolean;
+}) {
   const color = useMemo(() => new THREE.Color(), []);
 
   const { geometry, positions, colors, sizes, opacities } = useMemo(() => {
@@ -93,10 +103,12 @@ export function CosmicOdyssey({ count, reduceMotion }: { count: number; reduceMo
         fragmentShader,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: light ? THREE.NormalBlending : THREE.AdditiveBlending,
+        /* The fragment shader writes premultiplied colour. */
+        premultipliedAlpha: light,
         uniforms: { uPx: { value: 2.2 } },
       }),
-    [],
+    [light],
   );
 
   useEffect(
@@ -471,7 +483,9 @@ export function CosmicOdyssey({ count, reduceMotion }: { count: number; reduceMo
       color.setHSL(
         toAmber(((hue % 1) + 1) % 1),
         Math.min(1, Math.max(0, sat * 0.95)),
-        Math.min(0.85, Math.max(0, lum)),
+        light
+          ? Math.min(0.42, Math.max(0.2, 0.18 + lum * 0.3))
+          : Math.min(0.85, Math.max(0, lum)),
       );
       colors[j] = color.r;
       colors[j + 1] = color.g;

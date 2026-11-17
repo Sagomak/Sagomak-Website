@@ -102,7 +102,7 @@ export function Footer({
         </div>
       )}
 
-      <div className="bg-amber-900 text-parchment">
+      <div className="bg-amber-900 text-parchment dark:border-t dark:border-rule dark:bg-canvas">
         <div className="mx-auto max-w-7xl px-6 pt-16 pb-10 md:px-10 md:pt-20">
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
             {/* Studio */}
@@ -223,7 +223,7 @@ export function Footer({
  */
 function SlimFooter() {
   return (
-    <footer className="shrink-0 border-t-2 border-amber-900 bg-amber-900 text-parchment">
+    <footer className="shrink-0 border-t-2 border-amber-900 bg-amber-900 text-parchment dark:border-t dark:border-rule dark:bg-canvas">
       <div className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-2 font-sans text-xs text-amber-200 sm:flex-row sm:items-center sm:justify-between md:px-10">
         <p>
           © {new Date().getFullYear()} {SITE_NAME}
