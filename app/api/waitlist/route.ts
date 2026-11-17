@@ -38,6 +38,7 @@ export async function POST(request: Request) {
   }
 
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    console.error("waitlist: BLOB_READ_WRITE_TOKEN is not set; connect the Blob store to the project");
     return Response.json({ error: "unavailable" }, { status: 503 });
   }
 
@@ -53,7 +54,8 @@ export async function POST(request: Request) {
         allowOverwrite: true,
       },
     );
-  } catch {
+  } catch (error) {
+    console.error("waitlist: Blob write failed:", error instanceof Error ? error.message : error);
     return Response.json({ error: "unavailable" }, { status: 503 });
   }
 
