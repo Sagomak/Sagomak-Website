@@ -13,6 +13,7 @@ import { LogoMark } from "./Logo";
 const links = [
   { href: "/suites", label: "Suites" },
   { href: "/blog", label: "Journal" },
+  { href: "/minigames", label: "Minigames" },
 ];
 
 /* 44px tall so each link is a real touch target, not just its text. Every
@@ -20,8 +21,8 @@ const links = [
    light ink at rest, full ink on hover, and full ink with ink text when it is
    the current page, so "you are here" still reads apart from the rest. */
 const LINK =
-  "relative inline-flex min-h-11 items-center rounded-md px-2.5 sm:px-3 transition-colors duration-200 " +
-  "after:absolute after:inset-x-2.5 sm:after:inset-x-3 after:bottom-2 after:h-0.5 after:rounded-full after:transition-colors after:duration-200 " +
+  "relative inline-flex min-h-11 items-center rounded-md px-2 sm:px-3 transition-colors duration-200 " +
+  "after:absolute after:inset-x-2 sm:after:inset-x-3 after:bottom-2 after:h-0.5 after:rounded-full after:transition-colors after:duration-200 " +
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 const LINK_IDLE = "text-muted hover:text-ink after:bg-ink/25 hover:after:bg-ink";
 const LINK_ACTIVE = "font-medium text-ink after:bg-ink";
@@ -43,7 +44,7 @@ export function Nav() {
       >
         Skip to content
       </a>
-      <nav aria-label="Main" className="mx-auto max-w-7xl px-6 md:px-10 h-16 flex items-center justify-between">
+      <nav aria-label="Main" className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 h-16 flex items-center justify-between">
         <Link
           href="/"
           className="group flex min-h-11 items-center gap-2.5 rounded-md text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
@@ -56,7 +57,7 @@ export function Nav() {
             Sagomak
           </span>
         </Link>
-        <ul className="flex items-center gap-2 text-sm">
+        <ul className="flex items-center gap-0 text-sm sm:gap-2">
           {links.map((l) => {
             /* Only real routes can be current; a fragment such as /#about is
                a place on the home page, not a page of its own. */
@@ -95,7 +96,7 @@ export function Nav() {
             </Link>
           </li>
           {/* The light/dark switch closes the bar, at the far right. */}
-          <li className="ml-1">
+          <li className="sm:ml-1">
             <ThemeToggle />
           </li>
         </ul>

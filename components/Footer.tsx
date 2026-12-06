@@ -30,6 +30,7 @@ import {
 const STUDIO_LINKS = [
   { href: "/suites", label: "Suites" },
   { href: "/blog", label: "Journal" },
+  { href: "/minigames", label: "Minigames" },
   { href: "/about", label: "About" },
 ];
 
