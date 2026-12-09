@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import Link from "next/link";
+import Link from "@/components/VLink";
 import { useEffect, useState } from "react";
 
 import { CosmicOdyssey } from "@/components/CosmicOdyssey";

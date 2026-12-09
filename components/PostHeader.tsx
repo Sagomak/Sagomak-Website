@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/VLink";
 
 import { formatPostDate, type Post } from "@/lib/posts";
 import { seriesPath } from "@/lib/series";

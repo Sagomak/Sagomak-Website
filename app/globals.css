@@ -610,3 +610,394 @@ html:has(.home-screen) {
     transform: scale(1.7);
   }
 }
+
+/* ── Home: the conversation ─────────────────────────────────────────── */
+
+/* A soft amber light behind the sphere, on the plain canvas. */
+.chat-orb-glow {
+  background: radial-gradient(closest-side, rgba(232, 160, 32, 0.12), rgba(232, 160, 32, 0.04) 55%, transparent);
+}
+[data-theme="dark"] .chat-orb-glow {
+  background: radial-gradient(closest-side, rgba(232, 160, 32, 0.14), rgba(28, 43, 69, 0.35) 55%, transparent);
+}
+
+/* Older messages fade out as they climb towards the sphere. */
+.chat-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+}
+
+/* Desktop: the sphere takes the middle, so Sagomak writes in the left
+   column and the visitor's bubbles land in the right one. */
+@media (min-width: 1024px) {
+  .chat-sides > * > * {
+    max-width: 30%;
+  }
+}
+
+/* The dot that leads Sagomak's text while it types. */
+.chat-dot {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.3em;
+  border-radius: 9999px;
+  background: var(--amber);
+  vertical-align: 0.02em;
+  animation: chat-breathe 1s ease-in-out infinite;
+}
+
+/* The caret in the composer. */
+.chat-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: var(--amber);
+  vertical-align: -0.2em;
+  animation: chat-blink 1s steps(1) infinite;
+}
+
+/* The visitor's message: the row opens, then the bubble springs in from
+   the corner it was sent from. */
+.chat-grow {
+  animation: chat-grow 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.chat-pop {
+  transform-origin: bottom right;
+  animation: chat-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.chat-links {
+  animation: chat-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chat-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--muted);
+  animation: chat-bounce 1.1s ease-in-out infinite;
+}
+.chat-dots span:nth-child(2) { animation-delay: 0.15s; }
+.chat-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes chat-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes chat-grow {
+  from { grid-template-rows: 0fr; }
+  to { grid-template-rows: 1fr; }
+}
+@keyframes chat-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes chat-breathe {
+  0%, 100% { transform: scale(0.75); opacity: 0.7; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes chat-blink {
+  50% { opacity: 0; }
+}
+@keyframes chat-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-dot, .chat-caret, .chat-dots span, .chat-grow, .chat-pop, .chat-links {
+    animation: none;
+  }
+}
+
+/* Suggestion buttons rise in one after another. */
+.chat-chip {
+  animation: chat-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The chat scrolls on its own; no scrollbar to break the page. */
+.chat-scroll,
+.chat-suggest {
+  scrollbar-width: none;
+}
+.chat-scroll::-webkit-scrollbar,
+.chat-suggest::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-chip { animation: none; }
+}
+
+/* The suggestion row fades at its edges, so a row that scrolls sideways
+   shows there is more. */
+.chat-suggest {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+
+/* Phone header: the tabs scroll sideways and fade at the edge. */
+.nav-links {
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 639px) {
+  .nav-links:not(.at-end) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+}
+
+/* ── Nav hover: an amber outline draws itself from the bottom ─────────── */
+
+@property --glow {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.nav-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  /* Two arcs that start together at the bottom (180deg) and open towards
+     the top, one each way, until they meet. */
+  background: conic-gradient(
+    from 180deg,
+    var(--amber) 0deg var(--glow),
+    transparent var(--glow) calc(360deg - var(--glow)),
+    var(--amber) calc(360deg - var(--glow))
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  /* Hidden at rest, so the closed arcs leave no amber speck at the
+     bottom; it fades only once the arcs have drawn back in. */
+  opacity: 0;
+  transition:
+    --glow 400ms cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 120ms linear 380ms;
+  pointer-events: none;
+}
+.nav-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 18px rgba(232, 160, 32, 0.28);
+  opacity: 0;
+  transition: opacity 350ms ease 120ms;
+  pointer-events: none;
+}
+.nav-glow:hover::before,
+.nav-glow:focus-visible::before,
+.nav-glow.is-active::before {
+  --glow: 180deg;
+  opacity: 1;
+  transition:
+    --glow 400ms cubic-bezier(0.45, 0, 0.2, 1),
+    opacity 0ms;
+}
+.nav-glow:hover::after,
+.nav-glow:focus-visible::after {
+  opacity: 1;
+}
+.nav-glow.is-active::before {
+  opacity: 0.55;
+}
+.nav-glow.is-active:hover::before {
+  opacity: 1;
+}
+
+/* The label rolls up and comes back amber. */
+.nav-roll {
+  display: grid;
+  height: 1.25rem;
+  overflow: hidden;
+  line-height: 1.25rem;
+}
+.nav-roll > span {
+  grid-area: 1 / 1;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-roll > span:last-child {
+  color: rgb(var(--rgb-amber-deep));
+  transform: translateY(110%);
+}
+.nav-glow:hover .nav-roll > span:first-child,
+.nav-glow:focus-visible .nav-roll > span:first-child {
+  transform: translateY(-110%);
+}
+.nav-glow:hover .nav-roll > span:last-child,
+.nav-glow:focus-visible .nav-roll > span:last-child {
+  transform: none;
+}
+
+/* ── Pages as sheets over the chat ─────────────────────────────────────── */
+
+/* Inside a sheet the pages need no room for the bar: the sheet already
+   starts under it. */
+.agent-sheet {
+  --nav-h: 0.5rem;
+  box-shadow: 0 -12px 50px rgba(5, 9, 15, 0.18);
+  animation: sheet-open 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+.agent-sheet.is-closing {
+  animation: sheet-close 320ms cubic-bezier(0.55, 0, 0.75, 0.2) both;
+}
+/* The sheet settles in place while the chat makes room for it. */
+@keyframes sheet-open {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-close {
+  to { opacity: 0; transform: translateY(14px) scale(0.985); }
+}
+
+/* One movement: when a page opens, the whole chat shrinks and slides
+   towards the side where it goes on (the panel on wide screens, the bar
+   at the bottom on narrow ones), and fades as the panel takes over. */
+.chat-home {
+  transform-origin: 50% 100%;
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease,
+    filter 620ms ease;
+}
+.chat-home.is-covered {
+  transform: translateY(12%) scale(0.55);
+  opacity: 0;
+  filter: blur(6px);
+}
+@media (min-width: 1024px) {
+  .chat-home {
+    transform-origin: 100% 50%;
+  }
+  .chat-home.is-covered {
+    transform: translateX(18%) scale(0.45);
+  }
+}
+
+/* The page comes in piece by piece, top to bottom (see AgentStage). */
+.sheet-rise {
+  animation: chat-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Outlined buttons draw the amber edge over their own border. */
+.nav-glow.border::before,
+.nav-glow.border::after {
+  inset: -1px;
+}
+
+/* Pages lay out against the sheet's width, not the window's: on wide
+   screens the sheet shares the row with Sagomak's panel. */
+.agent-sheet {
+  container-type: inline-size;
+}
+@container (max-width: 880px) {
+  .agent-sheet .sheet-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 720px) {
+  .agent-sheet .sheet-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 560px) {
+  .agent-sheet .sheet-grid-3,
+  .agent-sheet .sheet-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.agent-backdrop {
+  background: rgb(var(--rgb-canvas) / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade-in-quick 400ms ease both;
+}
+.agent-backdrop.is-closing {
+  animation: fade-out-quick 380ms ease both;
+}
+
+:root {
+  --panel-w: 360px;
+}
+@media (min-width: 1280px) {
+  :root {
+    --panel-w: 400px;
+  }
+}
+/* In the side panel the bubbles follow the panel, not the window. */
+.agent-log p {
+  max-width: 100%;
+}
+.agent-log > div {
+  max-width: 92%;
+}
+.agent-dock.agent-panel {
+  animation-name: panel-in;
+  transform-origin: 50% 40%;
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateX(-40%) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.agent-dock {
+  animation: dock-in 600ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+.agent-dock.is-closing {
+  animation: fade-out-quick 250ms ease both;
+}
+@keyframes dock-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in-quick {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out-quick {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-sheet,
+  .agent-sheet.is-closing,
+  .sheet-rise,
+  .agent-backdrop,
+  .agent-dock {
+    animation: none;
+  }
+  .chat-home {
+    transition: none;
+  }
+  .nav-glow::before,
+  .nav-roll > span {
+    transition-duration: 0ms;
+  }
+}
+
+/* Tour version: the swarm flies behind the page, so the page's own
+   section fills step aside and only cards hide it. */
+.tour-page .section-anchor {
+  background: transparent;
+}
+
+/* A row that scrolls sideways without showing a scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

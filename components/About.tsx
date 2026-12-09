@@ -15,7 +15,7 @@ export function About() {
   return (
     <section
       id="about"
-      className="section-anchor ribbons-about relative py-24 md:py-28"
+      className="section-anchor ribbons-about relative pb-24 pt-12 md:pb-28 md:pt-14"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <Reveal>

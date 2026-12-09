@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { Footer } from "@/components/Footer";
-import { Nav } from "@/components/Nav";
 
 /**
  * Shell for the site's prose routes — legal pages, the blog index, the blog
@@ -18,7 +16,6 @@ export function TextPage({
   subtitle,
   children,
   wide,
-  contact = true,
 }: {
   /**
    * A complete header in place of eyebrow, title, meta and subtitle. The
@@ -37,15 +34,12 @@ export function TextPage({
    * the whole page; prose does not.
    */
   wide?: ReactNode;
-  /** Passed to the footer: false drops its contact card. */
-  contact?: boolean;
 }) {
   return (
     <main className="relative z-10">
-      <Nav />
       {/* Skip-link target: after the nav, so "Skip to content" skips it. */}
       <div id="main" tabIndex={-1} className="outline-none" />
-      <section className="relative bg-canvas pt-36 pb-16 md:pt-44 md:pb-20">
+      <section className="relative bg-canvas pt-14 pb-16 md:pt-16 md:pb-20">
         <div className="mx-auto max-w-7xl px-6 md:px-10">
           {/* The header and the prose share one 34rem column, centred in
               the container; the text inside it stays left-aligned. `wide`
@@ -81,7 +75,6 @@ export function TextPage({
           {wide && <div className="mt-8">{wide}</div>}
         </div>
       </section>
-      <Footer contact={contact} />
     </main>
   );
 }

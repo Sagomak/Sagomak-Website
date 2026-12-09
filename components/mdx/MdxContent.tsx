@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
+import Link from "@/components/VLink";
 import type React from "react";
 import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -64,12 +65,22 @@ const components = {
     <h4 className="mt-8 mb-2 font-sans text-base font-semibold text-ink" {...props} />
   ),
   p: (props: P<"p">) => <p className="my-5 leading-relaxed text-ink" {...props} />,
-  a: (props: P<"a">) => (
-    <a
-      className="text-ink underline decoration-rule decoration-1 underline-offset-4 transition hover:decoration-ink"
-      {...props}
-    />
-  ),
+  /* Links to other pages of the site go through VLink, so they stay in
+     the version of the site being read. */
+  a: ({ href, ...props }: P<"a">) =>
+    href?.startsWith("/") ? (
+      <Link
+        href={href}
+        className="text-ink underline decoration-rule decoration-1 underline-offset-4 transition hover:decoration-ink"
+        {...props}
+      />
+    ) : (
+      <a
+        href={href}
+        className="text-ink underline decoration-rule decoration-1 underline-offset-4 transition hover:decoration-ink"
+        {...props}
+      />
+    ),
   ul: (props: P<"ul">) => (
     <ul className="my-5 list-disc space-y-2 pl-5 marker:text-muted" {...props} />
   ),

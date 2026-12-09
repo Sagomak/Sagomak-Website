@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/VLink";
 
 import { Marquee } from "@/components/Marquee";
 import { blogSeries, seriesPath, type BlogSeries } from "@/lib/series";

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/VLink";
 
 import { suitePath, suites } from "@/lib/products";
 import { Reveal } from "./Reveal";
@@ -15,7 +15,7 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
     <section
       id="suites"
       aria-labelledby="suites-heading"
-      className="section-anchor relative bg-canvas py-24 md:py-28"
+      className="section-anchor relative bg-canvas pb-24 pt-12 md:pb-28 md:pt-14"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10">
         <Reveal>
@@ -34,7 +34,7 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
         </Reveal>
 
         {/* pb/pr leave room for the cards' 6px hard shadow */}
-        <div className="grid grid-cols-1 items-stretch gap-6 pb-1.5 pr-1.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-stretch gap-6 pb-1.5 pr-1.5 sm:grid-cols-2 lg:grid-cols-4 sheet-grid-4">
           {suites.map((suite, index) => {
             const count = suite.products.length;
             return (

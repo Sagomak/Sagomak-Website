@@ -63,6 +63,8 @@ export function useTheme(): Theme | null {
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
+  /* Sagomak answers the switch in the chat. */
+  window.dispatchEvent(new CustomEvent("sagomak:theme", { detail: theme }));
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
   try {
@@ -86,7 +88,7 @@ export function ThemeToggle() {
       onClick={() => applyTheme(next)}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      className="inline-grid size-11 place-items-center rounded-full border border-rule text-ink transition-colors duration-200 hover:border-amber hover:text-amber-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
+      className="nav-glow relative inline-grid size-11 place-items-center rounded-full border border-rule text-ink transition-colors duration-200 hover:text-amber-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
     >
       {theme === "dark" ? (
         <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden>

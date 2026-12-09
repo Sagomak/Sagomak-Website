@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/VLink";
 
 import { suites } from "@/lib/products";
 import { cn } from "@/lib/utils";
@@ -163,7 +163,7 @@ export function Footer({
               <h2 id="footer-apps" className="sr-only">
                 Apps
               </h2>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 sheet-grid-4">
                 {groups.map((group) => (
                   <div key={group.name}>
                     <h3 className={LABEL}>{group.name}</h3>

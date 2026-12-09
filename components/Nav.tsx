@@ -1,106 +1,149 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/VLink";
+import { useSitePath } from "@/components/VLink";
+import { useEffect, useRef } from "react";
+
+import { useAgent } from "@/components/chat/AgentProvider";
+import { useAgentStatus } from "@/components/chat/parts";
+import { TalkingOrb } from "@/components/chat/TalkingOrb";
 import { ThemeToggle } from "@/components/theme";
 import { LogoMark } from "./Logo";
 
-/* Blog, About and Contact. The home page is the apps wheel and nothing else,
-   so About is a page of its own now rather than a section. Contact is rendered
-   separately below as the bar's one action. Any fragment link added here must
-   be root-relative ("/#section"), because the nav is reused on pages where a
-   bare "#section" does not exist. */
+/* The site's sections, in bar order. Each opens as a sheet over the chat. */
 const links = [
   { href: "/suites", label: "Suites" },
   { href: "/blog", label: "Journal" },
   { href: "/minigames", label: "Minigames" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
-/* 44px tall so each link is a real touch target, not just its text. Every
-   section link carries a 2px underline (a pseudo-element under the label):
-   light ink at rest, full ink on hover, and full ink with ink text when it is
-   the current page, so "you are here" still reads apart from the rest. */
-const LINK =
-  "relative inline-flex min-h-11 items-center rounded-md px-2 sm:px-3 transition-colors duration-200 " +
-  "after:absolute after:inset-x-2 sm:after:inset-x-3 after:bottom-2 after:h-0.5 after:rounded-full after:transition-colors after:duration-200 " +
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
-const LINK_IDLE = "text-muted hover:text-ink after:bg-ink/25 hover:after:bg-ink";
-const LINK_ACTIVE = "font-medium text-ink after:bg-ink";
+/**
+ * The bar, on every page. While a page is open over the chat, Sagomak's
+ * sphere sits small in the bar (centred from tablet up, in place of the
+ * logo on phones), still talking; it is also the way back to the chat.
+ *
+ * Hover on a section: an amber line starts at the bottom of the pill and
+ * runs up both sides until it closes at the top, while the label rolls up
+ * and comes back amber (.nav-glow in globals.css). 44px tall touch targets;
+ * the current page keeps the amber outline.
+ */
+/* `agent`: the chat version, where an open page shows Sagomak small in the
+   middle of the bar. */
+export function Nav({ agent = false }: { agent?: boolean }) {
+  const pathname = useSitePath();
+  const tabsRef = useRef<HTMLUListElement>(null);
 
+  /* On a phone, bring the open tab into the scrolled row: smoothly when
+     moving between tabs, at once on arrival. */
+  const arrived = useRef(false);
+  useEffect(() => {
+    const center = (behavior: ScrollBehavior) => {
+      const ul = tabsRef.current;
+      const tab = ul?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!ul || !tab || ul.scrollWidth <= ul.clientWidth) return;
+      const u = ul.getBoundingClientRect();
+      const t = tab.getBoundingClientRect();
+      ul.scrollBy({ left: t.left - u.left - (u.width - t.width) / 2, behavior });
+      window.setTimeout(() => ul.dispatchEvent(new Event("scroll")), behavior === "smooth" ? 450 : 0);
+    };
+    const behavior: ScrollBehavior = arrived.current ? "smooth" : "auto";
+    arrived.current = true;
+    const raf = requestAnimationFrame(() => center(behavior));
+    void document.fonts?.ready.then(() => center(behavior));
+    return () => cancelAnimationFrame(raf);
+  }, [pathname]);
 
-export function Nav() {
-  const pathname = usePathname();
+  /* The fade at the right edge says there is more; at the end it goes. */
+  useEffect(() => {
+    const ul = tabsRef.current;
+    if (!ul) return;
+    const mark = () => ul.classList.toggle("at-end", ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 2);
+    mark();
+    ul.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("resize", mark);
+    return () => {
+      ul.removeEventListener("scroll", mark);
+      window.removeEventListener("resize", mark);
+    };
+  }, []);
+  const sheetOpen = agent && pathname !== "/";
 
-  /* A hard 2px ink rule separates the bar from every page, at the top and
-     while scrolling: the same edge weight as the cards and the Contact pill.
-     The bar keeps its own translucent ground at all times so the rule never
-     floats over the hero on its own. */
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-rule bg-canvas">
-      {/* First tab stop on every page, visible only when focused. */}
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:border-2 focus:border-ink focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink"
+      <nav
+        aria-label="Main"
+        className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:px-10"
       >
-        Skip to content
-      </a>
-      <nav aria-label="Main" className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 h-16 flex items-center justify-between">
         <Link
           href="/"
-          className="group flex min-h-11 items-center gap-2.5 rounded-md text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+          scroll={false}
+          className={`group flex min-h-11 shrink-0 items-center gap-2.5 rounded-md text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${
+            sheetOpen ? "max-md:hidden" : ""
+          }`}
         >
           <LogoMark size={32} className="shrink-0" />
-          {/* The wordmark shows at every width again: with two items on the
-              right there is room for it on a 375px phone, which the four-link
-              bar did not have. */}
-          <span className="hidden font-serif font-bold tracking-wordmark text-[19px] sm:inline">
+          <span className="hidden font-serif text-[19px] font-bold tracking-wordmark sm:inline">
             Sagomak
           </span>
         </Link>
-        <ul className="flex items-center gap-0 text-sm sm:gap-2">
-          {links.map((l) => {
-            /* Only real routes can be current; a fragment such as /#about is
-               a place on the home page, not a page of its own. */
-            const active = !l.href.includes("#") && pathname.startsWith(l.href);
-            const className = `${LINK} ${active ? LINK_ACTIVE : LINK_IDLE}`;
-            return (
-            <li key={l.href}>
-              {/* Fragments stay plain anchors so the hash jump and smooth
-                  scroll behave; real routes go through Link for client-side
-                  navigation, which also makes them work from the blog pages
-                  themselves. */}
-              {l.href.includes("#") ? (
-                <a href={l.href} className={className}>
-                  {l.label}
-                </a>
-              ) : (
-                <Link
-                  href={l.href}
-                  className={className}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {l.label}
-                </Link>
-              )}
-            </li>
-            );
-          })}
-          <li>
-            {/* About is a plain link like the others now, no pill. */}
-            <Link
-              href="/about"
-              className={`${LINK} ${pathname.startsWith("/about") ? LINK_ACTIVE : LINK_IDLE}`}
-              aria-current={pathname.startsWith("/about") ? "page" : undefined}
-            >
-              About
-            </Link>
-          </li>
-          {/* The light/dark switch closes the bar, at the far right. */}
-          <li className="sm:ml-1">
+
+        {sheetOpen && <NavOrb />}
+
+        <div className="flex min-w-0 items-center gap-1 sm:gap-0">
+          {/* On a phone the five tabs and the toggle don't fit in one row: the
+            tabs scroll sideways under a fade, the toggle stays put. */}
+          <ul ref={tabsRef} className="nav-links flex min-w-0 items-center gap-0 overflow-x-auto py-1 text-sm sm:gap-1.5 sm:overflow-visible">
+            {links.map((l) => {
+              const active = pathname.startsWith(l.href);
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    scroll={false}
+                    aria-current={active ? "page" : undefined}
+                    className={`nav-glow relative inline-flex min-h-11 items-center rounded-full px-2 transition-transform duration-200 active:scale-[0.96] sm:px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${
+                      active ? "is-active font-medium text-ink" : "text-muted"
+                    }`}
+                  >
+                    <span className="nav-roll">
+                      <span>{l.label}</span>
+                      <span aria-hidden>{l.label}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="shrink-0 sm:ml-2.5">
             <ThemeToggle />
-          </li>
-        </ul>
+          </div>
+        </div>
       </nav>
     </header>
+  );
+}
+
+/* Sagomak, small, while a page is open. */
+function NavOrb() {
+  const { signal } = useAgent();
+  const status = useAgentStatus();
+  return (
+    <Link
+      id="nav-orb"
+      href="/"
+      scroll={false}
+      aria-label="Back to the chat with Sagomak"
+      className="relative shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
+    >
+      <TalkingOrb signal={signal} compact className="size-10 md:size-12" />
+      <span
+        aria-hidden
+        className={`absolute bottom-1 right-1 size-2 rounded-full ring-2 ring-canvas ${
+          status === "online" ? "bg-emerald-500" : "bg-amber"
+        }`}
+      />
+    </Link>
   );
 }

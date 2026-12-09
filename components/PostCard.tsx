@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/VLink";
 
 import { formatPostDate, type Post } from "@/lib/posts";
 
@@ -67,7 +67,7 @@ export function PostCard({ post }: { post: Post }) {
 /** The card grid, shared by the series pages and the /blog index. */
 export function PostGrid({ posts }: { posts: Post[] }) {
   return (
-    <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 sheet-grid-3">
       {posts.map((post) => (
         <PostCard key={post.href} post={post} />
       ))}
