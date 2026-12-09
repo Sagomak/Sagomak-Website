@@ -47,7 +47,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(0);
   const [muted, setMuted] = useState(false);
-  /* Where the small Sagomak sits after the tour: on the cursor. */
+  /* Where the small swarm gathers after the tour: on the cursor. */
   const pointer = useRef<Point>({ x: -100, y: -100, r: 22 });
   /* The scroll position the page is following the swarm to, if any. */
   const camera = useRef<number | null>(null);
@@ -178,7 +178,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  /* Know where the cursor is from the start, so the small sphere appears
+  /* Know where the cursor is from the start, so the small swarm appears
      under it rather than flying in from a corner. */
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -196,7 +196,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     const s = swarm.current;
     if (!s || state !== "done") return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const cursor = { kind: "sphere" as const, at: pointer.current };
+    const cursor = { kind: "comet" as const, at: pointer.current };
     let over: Element | null = null;
     s.setSecond(cursor);
     const onMove = (e: PointerEvent) => {

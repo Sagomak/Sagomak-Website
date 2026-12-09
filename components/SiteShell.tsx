@@ -13,7 +13,9 @@ import "@/app/globals.css";
  * paint, studio identity, analytics. Each version (the front page on "/",
  * each concept under "/versione-...") is its own root layout around this.
  */
-export function SiteShell({ children }: { children: ReactNode }) {
+/** `trail`: the line that follows the cursor. Off where something else
+    already does that, like the tour version's swarm. */
+export function SiteShell({ children, trail = true }: { children: ReactNode; trail?: boolean }) {
   return (
     <html
       lang="en"
@@ -34,7 +36,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {children}
         {/* Vercel Web Analytics: cookieless, nothing for a consent banner
             to gate. */}
-        <CursorTrail />
+        {trail && <CursorTrail />}
         <Analytics />
         <AgentationToolbar />
       </body>

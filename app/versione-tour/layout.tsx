@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function TourLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SiteShell>
+    <SiteShell trail={false}>
       <Nav />
       <main id="main" tabIndex={-1} className="pt-16 outline-none">
         {children}

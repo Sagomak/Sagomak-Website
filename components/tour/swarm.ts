@@ -27,6 +27,10 @@ type Target = { els?: string; el?: Element; pad?: number };
 export type Formation =
   /** A breathing sphere filling the element, or centred on a point. */
   | { kind: "sphere"; els?: string; el?: Element; at?: Point }
+  /** A small sphere on a moving point that, as the point moves, stretches
+      into a comet: each particle follows where the point was a moment
+      ago, so the tail retraces the exact path. */
+  | { kind: "comet"; at: Point }
   /** A tilted ring turning around the element. */
   | ({ kind: "orbit" } & Target)
   /** Arrows all around, pointing in and bobbing. */
@@ -45,6 +49,9 @@ const TAU = Math.PI * 2;
 const LEVELS = 6;
 /* Top speed in px/s: unhurried enough to follow with the eye. */
 const CRUISE = 1100;
+/* The comet's tail: how far back in time it reaches, and in how many steps. */
+const TRAIL_SECONDS = 0.42;
+const TRAIL_BINS = 32;
 
 const ease = (x: number) => {
   const v = Math.max(0, Math.min(1, x));
@@ -90,6 +97,11 @@ export class Swarm {
   private reduced: boolean;
   private colors: [string, string] = ["232,160,32", "204,128,16"];
   private placed = false;
+  /* Where the comet's point has been: x, y and time, newest last. */
+  private hist: { x: number; y: number; t: number }[] = [];
+  /* The trail sampled at evenly spaced delays, rebuilt every frame. */
+  private trailX = new Float32Array(TRAIL_BINS);
+  private trailY = new Float32Array(TRAIL_BINS);
   /* The target being worked out, without allocating per particle. */
   private tx = 0;
   private ty = 0;
@@ -214,6 +226,7 @@ export class Swarm {
   }
 
   private boxes(f: Formation): Box[] {
+    if (f.kind === "comet") return [{ cx: f.at.x, cy: f.at.y, w: 0, h: 0 }];
     if (f.kind === "sphere" && f.at) return [{ cx: f.at.x, cy: f.at.y, w: 0, h: 0, r: f.at.r }];
     const out: Box[] = [];
     const add = (el: Element) => {
@@ -233,6 +246,11 @@ export class Swarm {
     const L = b.cx - b.w / 2;
     const T = b.cy - b.h / 2;
     switch (f.kind) {
+      case "comet":
+        this.tx = b.cx;
+        this.ty = b.cy;
+        this.tz = 200;
+        return;
       case "sphere": {
         const R = b.r ?? Math.min(b.w, b.h) * 0.46;
         const x0 = this.ux[i];
@@ -395,6 +413,23 @@ export class Swarm {
     }
   }
 
+  private buildTrail(at: Point, t: number) {
+    const h = this.hist;
+    h.push({ x: at.x, y: at.y, t });
+    while (h.length > 2 && h[1].t < t - TRAIL_SECONDS - 0.05) h.shift();
+    let j = h.length - 1;
+    for (let b = 0; b < TRAIL_BINS; b++) {
+      const when = t - (b / (TRAIL_BINS - 1)) * TRAIL_SECONDS;
+      while (j > 0 && h[j].t > when) j--;
+      const a = h[j];
+      const c = h[Math.min(j + 1, h.length - 1)];
+      const span = c.t - a.t;
+      const u = span > 0 ? Math.max(0, Math.min(1, (when - a.t) / span)) : 0;
+      this.trailX[b] = a.x + (c.x - a.x) * u;
+      this.trailY[b] = a.y + (c.y - a.y) * u;
+    }
+  }
+
   private step(dt: number) {
     this.t += dt;
     this.mainSince += dt;
@@ -408,6 +443,12 @@ export class Swarm {
     const secF = this.second;
     const secB = secF ? this.boxes(secF) : [];
 
+    /* The comet's trail: record the point, then sample where it was at
+       each delay along the tail. */
+    if (secF && secF.kind === "comet") this.buildTrail(secF.at, t);
+    const cosR = Math.cos(t * 0.6);
+    const sinR = Math.sin(t * 0.6);
+
     /* Page space: when the page scrolls, everything scrolls with it. */
     const sy = window.scrollY;
     const shift = this.scrollY === null ? 0 : sy - this.scrollY;
@@ -418,7 +459,36 @@ export class Swarm {
       const second = secF !== null && this.group[i] < this.share;
       const f = second ? secF! : mainF;
       const boxes = second ? secB : mainB;
-      this.thin[i] = second && f.kind === "sphere" ? 1 : 0;
+      this.thin[i] = second && f.kind === "comet" ? 1 : 0;
+
+      if (f.kind === "comet" && this.placed && !this.reduced) {
+        /* Its place on a small turning sphere, like the big one... */
+        const R = f.at.r;
+        const x0 = this.ux[i];
+        const y0 = this.uy[i];
+        const z0 = this.uz[i];
+        const x1 = x0 * cosR + z0 * sinR;
+        const z1 = -x0 * sinR + z0 * cosR;
+        const y2 = y0 * 0.913 - z1 * 0.408;
+        /* ...centred on where the cursor was `lag` seconds ago. Most lag
+           a little, a few a lot: the head stays full, the tail thins out
+           and narrows towards its end. */
+        const lag = Math.pow(this.q[i], 2.4);
+        const bin = Math.min(TRAIL_BINS - 1, Math.round(lag * (TRAIL_BINS - 1)));
+        const narrow = 1 - 0.75 * lag;
+        const tx = this.trailX[bin] + x1 * R * narrow;
+        const ty = this.trailY[bin] + y2 * R * narrow;
+        /* Stiff and critically damped: it sticks to its spot without
+           swinging, so tight bends stay tight. */
+        const k = 260 + this.k[i] * 8;
+        const c = 2 * Math.sqrt(k);
+        vx[i] += ((tx - px[i]) * k - vx[i] * c) * dt;
+        vy[i] += ((ty - py[i]) * k - vy[i] * c) * dt;
+        px[i] += vx[i] * dt;
+        py[i] += vy[i] * dt;
+        pz[i] += (200 - pz[i]) * Math.min(1, dt * 4);
+        continue;
+      }
 
       if (!boxes.length) {
         /* Nothing to gather on: drift and slow down. */
