@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "@/components/VLink";
 import { SuiteCards } from "@/components/SuiteCards";
 import { AppSlider } from "@/components/tour/AppSlider";
-import { TourProvider, TourStart } from "@/components/tour/TourProvider";
+import { TourStart } from "@/components/tour/TourProvider";
 import { suites } from "@/lib/products";
 
 /* The two apps the tour talks about. */
@@ -24,7 +24,7 @@ const PILLARS = [
  */
 export default function TourHome() {
   return (
-    <TourProvider>
+    <>
       <section className="flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-6 py-16 text-center">
         <div id="tour-orb" aria-hidden className="size-[min(64vw,300px)]" />
         <p className="label-mono mt-8">Sagomak</p>
@@ -80,6 +80,6 @@ export default function TourHome() {
       </section>
 
       <SuiteCards />
-    </TourProvider>
+    </>
   );
 }

@@ -912,8 +912,7 @@ html:has(.home-screen) {
   }
 }
 @container (max-width: 560px) {
-  .agent-sheet .sheet-grid-3,
-  .agent-sheet .sheet-grid-4 {
+  .agent-sheet .sheet-grid-3 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1000,4 +999,57 @@ html:has(.home-screen) {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* The phone menu (Nav). It unrolls downwards from under the bar, quickly,
+   and each section follows a beat after the one above. Closing is quicker
+   still and all at once. */
+.nav-menu {
+  border: 1px solid var(--rule);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(5, 9, 15, 0.35);
+  clip-path: inset(0 0 100% 0 round 28px);
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    clip-path 220ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 180ms ease,
+    transform 220ms ease;
+}
+.nav-menu[data-open="true"] {
+  clip-path: inset(0 0 0 0 round 28px);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    clip-path 380ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 160ms ease,
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nav-menu-item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+.nav-menu[data-open="true"] .nav-menu-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms ease calc(70ms + var(--i) * 45ms),
+    transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(70ms + var(--i) * 45ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-menu,
+  .nav-menu[data-open="true"],
+  .nav-menu-item,
+  .nav-menu[data-open="true"] .nav-menu-item {
+    transition: opacity 150ms ease;
+    transform: none;
+  }
 }

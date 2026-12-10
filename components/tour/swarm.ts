@@ -25,8 +25,9 @@ export type Point = { x: number; y: number; r: number };
 type Target = { els?: string; el?: Element; pad?: number };
 
 export type Formation =
-  /** A breathing sphere filling the element, or centred on a point. */
-  | { kind: "sphere"; els?: string; el?: Element; at?: Point }
+  /** A breathing sphere filling the element, or centred on a point. `r`
+      fixes its radius; `lift` floats it above the page, header included. */
+  | { kind: "sphere"; els?: string; el?: Element; at?: Point; r?: number; lift?: boolean }
   /** A small sphere on a moving point that, as the point moves, stretches
       into a comet: each particle follows where the point was a moment
       ago, so the tail retraces the exact path. */
@@ -86,6 +87,11 @@ export class Swarm {
   private mainSince = 0;
   private secondSince = 0;
   private share = 0;
+  /* The share of the main group that is drawn, and where it is heading:
+     away from the home page only a small sphere stays, the rest wait
+     unseen and come back particle by particle. */
+  private visible = 1;
+  private visibleGoal = 1;
   private raf = 0;
   private last = 0;
   private t = 0;
@@ -191,6 +197,11 @@ export class Swarm {
     this.share = f ? share : 0;
   }
 
+  /** How much of the main group shows, 0 to 1; it gets there gradually. */
+  setVisible(v: number) {
+    this.visibleGoal = clamp(v, 0, 1);
+  }
+
   /** A small burst, as a word is spoken. */
   kick(amount = 1) {
     this.pulse = Math.min(1.6, this.pulse + amount);
@@ -254,7 +265,7 @@ export class Swarm {
         this.tz = 200;
         return;
       case "sphere": {
-        const R = b.r ?? Math.min(b.w, b.h) * 0.46;
+        const R = f.r ?? b.r ?? Math.min(b.w, b.h) * 0.46;
         const x0 = this.ux[i];
         const y0 = this.uy[i];
         const z0 = this.uz[i];
@@ -273,7 +284,7 @@ export class Swarm {
         this.tx = b.cx + x1 * R * wave;
         this.ty = b.cy + y2 * R * wave;
         /* On the cursor it always floats above the page. */
-        this.tz = z2 * R * wave + (b.r !== undefined ? 280 : 0);
+        this.tz = z2 * R * wave + (b.r !== undefined || f.lift ? 280 : 0);
         return;
       }
       case "orbit": {
@@ -437,6 +448,8 @@ export class Swarm {
     this.mainSince += dt;
     this.secondSince += dt;
     this.pulse *= Math.exp(-dt * 3.2);
+    const dv = this.visibleGoal - this.visible;
+    this.visible += Math.sign(dv) * Math.min(Math.abs(dv), dt * 1.4);
     const t = this.t;
     const n = this.n;
     const { px, py, pz, vx, vy, vz } = this;
@@ -461,7 +474,9 @@ export class Swarm {
       const second = secF !== null && this.group[i] < this.share;
       const f = second ? secF! : mainF;
       const boxes = second ? secB : mainB;
-      this.thin[i] = second && f.kind === "comet" ? 1 : 0;
+      /* Fine dust for the small spheres (the cursor's, the one resting on
+         the menu button), so they read as a halo and not a blob. */
+      this.thin[i] = (second && f.kind === "comet") || (f.kind === "sphere" && f.lift) ? 1 : 0;
 
       if (f.kind === "comet" && this.placed && !this.reduced) {
         /* Its place on a small turning sphere, like the big one... */
@@ -553,7 +568,10 @@ export class Swarm {
        frame instead of one per particle. */
     const paths: Path2D[] = [];
     for (let j = 0; j < 4 * LEVELS; j++) paths.push(new Path2D());
+    const share = this.second ? this.share : 0;
+    const shown = Math.max(this.visible, share);
     for (let i = 0; i < n; i++) {
+      if (this.group[i] >= shown) continue;
       const x = px[i];
       const y = py[i];
       if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;

@@ -2,7 +2,7 @@
 
 import Link from "@/components/VLink";
 import { useSitePath } from "@/components/VLink";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
 import { useAgent } from "@/components/chat/AgentProvider";
 import { useAgentStatus } from "@/components/chat/parts";
@@ -33,41 +33,26 @@ const links = [
    middle of the bar. */
 export function Nav({ agent = false }: { agent?: boolean }) {
   const pathname = useSitePath();
-  const tabsRef = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(false);
 
-  /* On a phone, bring the open tab into the scrolled row: smoothly when
-     moving between tabs, at once on arrival. */
-  const arrived = useRef(false);
+  /* The phone menu closes on arrival at a new page and with Escape. */
+  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const center = (behavior: ScrollBehavior) => {
-      const ul = tabsRef.current;
-      const tab = ul?.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!ul || !tab || ul.scrollWidth <= ul.clientWidth) return;
-      const u = ul.getBoundingClientRect();
-      const t = tab.getBoundingClientRect();
-      ul.scrollBy({ left: t.left - u.left - (u.width - t.width) / 2, behavior });
-      window.setTimeout(() => ul.dispatchEvent(new Event("scroll")), behavior === "smooth" ? 450 : 0);
-    };
-    const behavior: ScrollBehavior = arrived.current ? "smooth" : "auto";
-    arrived.current = true;
-    const raf = requestAnimationFrame(() => center(behavior));
-    void document.fonts?.ready.then(() => center(behavior));
-    return () => cancelAnimationFrame(raf);
-  }, [pathname]);
-
-  /* The fade at the right edge says there is more; at the end it goes. */
-  useEffect(() => {
-    const ul = tabsRef.current;
-    if (!ul) return;
-    const mark = () => ul.classList.toggle("at-end", ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 2);
-    mark();
-    ul.addEventListener("scroll", mark, { passive: true });
-    window.addEventListener("resize", mark);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    const html = document.documentElement;
+    html.style.overflow = "hidden";
     return () => {
-      ul.removeEventListener("scroll", mark);
-      window.removeEventListener("resize", mark);
+      window.removeEventListener("keydown", onKey);
+      html.style.overflow = "";
     };
-  }, []);
+  }, [open]);
+  /* Tell the page: the tour's swarm comes out to fly around the menu. */
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("sagomak:menu", { detail: { open } }));
+  }, [open]);
+
   const sheetOpen = agent && pathname !== "/";
 
   return (
@@ -77,6 +62,7 @@ export function Nav({ agent = false }: { agent?: boolean }) {
         className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:px-10"
       >
         <Link
+          id="nav-logo"
           href="/"
           scroll={false}
           className={`group flex min-h-11 shrink-0 items-center gap-2.5 rounded-md text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${
@@ -91,10 +77,10 @@ export function Nav({ agent = false }: { agent?: boolean }) {
 
         {sheetOpen && <NavOrb />}
 
-        <div className="flex min-w-0 items-center gap-1 sm:gap-0">
-          {/* On a phone the five tabs and the toggle don't fit in one row: the
-            tabs scroll sideways under a fade, the toggle stays put. */}
-          <ul ref={tabsRef} className="nav-links flex min-w-0 items-center gap-0 overflow-x-auto py-1 text-sm sm:gap-1.5 sm:overflow-visible">
+        <div className="flex min-w-0 items-center gap-2 md:gap-0">
+          {/* From tablet up the sections sit in the bar; on a phone they
+              move into the menu below. */}
+          <ul className="nav-links flex items-center gap-1.5 text-sm max-md:hidden">
             {links.map((l) => {
               const active = pathname.startsWith(l.href);
               return (
@@ -103,7 +89,7 @@ export function Nav({ agent = false }: { agent?: boolean }) {
                     href={l.href}
                     scroll={false}
                     aria-current={active ? "page" : undefined}
-                    className={`nav-glow relative inline-flex min-h-11 items-center rounded-full px-2 transition-transform duration-200 active:scale-[0.96] sm:px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${
+                    className={`nav-glow relative inline-flex min-h-11 items-center rounded-full px-4 transition-transform duration-200 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber ${
                       active ? "is-active font-medium text-ink" : "text-muted"
                     }`}
                   >
@@ -116,11 +102,66 @@ export function Nav({ agent = false }: { agent?: boolean }) {
               );
             })}
           </ul>
-          <div className="shrink-0 sm:ml-2.5">
+          <div className="shrink-0 md:ml-2.5">
             <ThemeToggle />
           </div>
+          <button
+            id="nav-burger"
+            type="button"
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            aria-label={open ? "Close the menu" : "Open the menu"}
+            onClick={() => setOpen((o) => !o)}
+            className="relative grid size-11 shrink-0 place-items-center rounded-full border border-rule text-ink transition-transform duration-200 active:scale-[0.94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:hidden"
+          >
+            <span
+              aria-hidden
+              className={`absolute h-[1.5px] w-[18px] rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${
+                open ? "rotate-45" : "-translate-y-[4px]"
+              }`}
+            />
+            <span
+              aria-hidden
+              className={`absolute h-[1.5px] w-[18px] rounded-full bg-current transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${
+                open ? "-rotate-45" : "translate-y-[4px]"
+              }`}
+            />
+          </button>
         </div>
       </nav>
+
+      {/* The phone menu: it unrolls from under the bar, the sections
+          following one another in quick succession. */}
+      <div
+        aria-hidden
+        onClick={() => setOpen(false)}
+        className={`fixed inset-x-0 bottom-0 top-16 bg-canvas/70 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      <div id="nav-menu" data-open={open} inert={!open} className="nav-menu fixed inset-x-4 top-[5.25rem] md:hidden">
+        <ul className="p-2">
+          {links.map((l, i) => {
+            const active = pathname.startsWith(l.href);
+            return (
+              <li key={l.href} style={{ "--i": i } as React.CSSProperties} className="nav-menu-item">
+                <Link
+                  href={l.href}
+                  scroll={false}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={`flex min-h-14 items-center justify-between rounded-[20px] px-4 transition-colors duration-200 active:bg-canvas/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber ${
+                    active ? "text-amber-deep" : "text-ink"
+                  }`}
+                >
+                  <span className="font-serif text-[1.75rem] font-bold leading-none tracking-[-0.01em]">{l.label}</span>
+                  <span className="font-mono text-xs text-muted">0{i + 1}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </header>
   );
 }

@@ -10,8 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import { charsAt } from "@/components/chat/voice";
+import { useSitePath } from "@/components/VLink";
 import { HOME, TOUR } from "./script";
-import { Swarm, type Point } from "./swarm";
+import { Swarm, type Formation, type Point } from "./swarm";
 
 type TourState = "idle" | "playing" | "paused" | "done";
 
@@ -19,6 +20,16 @@ type TourCtx = {
   state: TourState;
   start: () => void;
 };
+
+/* Where the swarm rests. On the home page, the big sphere in the hero.
+   Elsewhere only a small sphere stays, on the menu button (phones) or the
+   logo (wider screens), and the rest of the particles wait unseen. */
+function rest(): { f: Formation; visible: number } {
+  if (document.getElementById("tour-orb")) return { f: HOME, visible: 1 };
+  const burger = document.getElementById("nav-burger");
+  const el = burger?.getClientRects().length ? burger : document.getElementById("nav-logo");
+  return { f: { kind: "sphere", el: el ?? undefined, r: 31, lift: true }, visible: 0.16 };
+}
 
 const Ctx = createContext<TourCtx | null>(null);
 
@@ -31,9 +42,10 @@ export function useTour() {
 }
 
 /**
- * The tour version's home: the swarm canvases around the page, the spoken
- * tour with its captions and controls, and the small Sagomak that stays in
- * the corner once the tour is over.
+ * The tour version's swarm, on every page of it (it lives in the layout,
+ * so it flies from page to page): the canvases around the page, the spoken
+ * tour on the home page with its captions and controls, the swarm on the
+ * cursor or under the finger, and around the phone menu when it opens.
  */
 export function TourProvider({ children }: { children: ReactNode }) {
   const backRef = useRef<HTMLCanvasElement>(null);
@@ -51,6 +63,8 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const pointer = useRef<Point>({ x: -100, y: -100, r: 22 });
   /* The scroll position the page is following the swarm to, if any. */
   const camera = useRef<number | null>(null);
+  const pathname = useSitePath();
+  const menuOpen = useRef(false);
 
   /* The swarm lives as long as the page. */
   useEffect(() => {
@@ -60,7 +74,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const s = new Swarm(back, front, reduced);
     swarm.current = s;
-    s.set(HOME);
+    const r = rest();
+    s.set(r.f);
+    s.setVisible(r.visible);
     s.start();
     const onResize = () => s.resize(back, front);
     const onTheme = () => requestAnimationFrame(() => s.readColors());
@@ -140,9 +156,37 @@ export function TourProvider({ children }: { children: ReactNode }) {
     audio.current?.pause();
     paused.current = false;
     camera.current = null;
-    swarm.current?.set(HOME);
+    const r = rest();
+    swarm.current?.set(r.f);
+    swarm.current?.setVisible(r.visible);
     setState("done");
   }, []);
+
+  /* A new page: the tour, if it was playing, stops, and the swarm finds
+     where it rests here. The new page is in place a frame later. */
+  useEffect(() => {
+    if (run.current && (state === "playing" || state === "paused")) finish();
+    const raf = requestAnimationFrame(() => {
+      const s = swarm.current;
+      if (!s || state === "playing" || state === "paused") return;
+      const r = rest();
+      s.set(r.f);
+      s.setVisible(r.visible);
+    });
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  /* Rotating a phone or widening the window can swap button and logo. */
+  useEffect(() => {
+    const onResize = () => {
+      if (state === "playing" || state === "paused") return;
+      const r = rest();
+      swarm.current?.set(r.f);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [state]);
 
   const start = useCallback(() => {
     /* Created inside the click, so the browser lets it play. */
@@ -151,6 +195,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     const id = ++run.current;
     paused.current = false;
     swarm.current?.setSecond(null);
+    swarm.current?.setVisible(1);
     setState("playing");
     void (async () => {
       for (let i = 0; i < TOUR.length; i++) {
@@ -189,12 +234,12 @@ export function TourProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
-  /* After the tour a few particles leave the big sphere and follow the
-     cursor; over a link or a button they circle it instead. Only with a
+  /* Whenever the tour is not playing (before it starts and after it ends)
+     a few particles leave the big sphere and follow the cursor; over a link or a button they circle it instead. Only with a
      real pointer: on touch screens there is no cursor to follow. */
   useEffect(() => {
     const s = swarm.current;
-    if (!s || state !== "done") return;
+    if (!s || state === "playing" || state === "paused") return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const cursor = { kind: "comet" as const, at: pointer.current };
     let over: Element | null = null;
@@ -202,6 +247,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     const onMove = (e: PointerEvent) => {
       pointer.current.x = e.clientX;
       pointer.current.y = e.clientY;
+      if (menuOpen.current) return;
       const hit = (e.target as Element | null)?.closest?.("a, button, [role='button']") ?? null;
       if (hit === over) return;
       over = hit;
@@ -215,6 +261,60 @@ export function TourProvider({ children }: { children: ReactNode }) {
       s.setSecond(null);
     };
   }, [state]);
+
+  /* On a touch screen the finger takes the cursor's place: a touch calls
+     a few particles under it, they follow it while it scrolls the page,
+     and a moment after it lifts they fly back. */
+  useEffect(() => {
+    const s = swarm.current;
+    if (!s || state === "playing" || state === "paused") return;
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const finger: Point = { x: -100, y: -100, r: 30 };
+    const comet = { kind: "comet" as const, at: finger };
+    let leave = 0;
+    const onTouch = (e: TouchEvent) => {
+      const p = e.touches[0];
+      if (!p || menuOpen.current) return;
+      finger.x = p.clientX;
+      finger.y = p.clientY;
+      window.clearTimeout(leave);
+      if (e.type === "touchstart") s.setSecond(comet, 0.1);
+    };
+    const onEnd = () => {
+      window.clearTimeout(leave);
+      leave = window.setTimeout(() => !menuOpen.current && s.setSecond(null), 650);
+    };
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", onEnd, { passive: true });
+    window.addEventListener("touchcancel", onEnd, { passive: true });
+    return () => {
+      window.clearTimeout(leave);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onEnd);
+      window.removeEventListener("touchcancel", onEnd);
+    };
+  }, [state]);
+
+  /* The phone menu: a third of the swarm leaves what it was doing and runs
+     around the open menu, the others fade; on closing all come back. */
+  useEffect(() => {
+    const onMenu = (e: Event) => {
+      const open = (e as CustomEvent<{ open: boolean }>).detail.open;
+      const s = swarm.current;
+      if (open === menuOpen.current) return;
+      menuOpen.current = open;
+      if (!s) return;
+      const el = document.getElementById("nav-menu");
+      if (open && el) s.setSecond({ kind: "trace", el, pad: 7 }, 0.34);
+      else s.setSecond(null);
+      /* The rest fade while it is open, so nothing crosses the menu. */
+      s.setVisible(open ? 0 : rest().visible);
+    };
+    window.addEventListener("sagomak:menu", onMenu);
+    return () => window.removeEventListener("sagomak:menu", onMenu);
+  }, []);
 
   /* The camera: while the tour plays, the page scrolls after the swarm,
      keeping it near the middle of the screen, and stops where the element
@@ -322,7 +422,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       {/* Once the tour is over, a way to hear it again. */}
       <div
         className={`fixed bottom-4 right-4 z-[70] flex items-center gap-2 transition-opacity duration-700 sm:bottom-6 sm:right-6 ${
-          state === "done" ? "opacity-100" : "pointer-events-none opacity-0"
+          state === "done" && pathname === "/" ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
         <button
