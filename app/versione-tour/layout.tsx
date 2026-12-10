@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/Nav";
 import { SiteShell } from "@/components/SiteShell";
 import { SITE_URL, STUDIO_DESCRIPTION } from "@/lib/site";
 
 /* Concept: Sagomak gives a short spoken tour, as a swarm that moves over
-   the page. Otherwise a classic site. Shared by link only. */
+   the page. Otherwise a classic site. Shared by link only. The frame
+   (nav, main) is in (site)/layout.tsx. */
 export const metadata: Metadata = {
   title: "Sagomak: tour version",
   description: STUDIO_DESCRIPTION,
@@ -13,12 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function TourLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <SiteShell trail={false}>
-      <Nav />
-      <main id="main" tabIndex={-1} className="pt-16 outline-none">
-        {children}
-      </main>
-    </SiteShell>
-  );
+  return <SiteShell trail={false}>{children}</SiteShell>;
 }

@@ -167,8 +167,10 @@ export class Swarm {
 
   resize(back: HTMLCanvasElement, front: HTMLCanvasElement) {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.w = window.innerWidth;
-    this.h = window.innerHeight;
+    /* The canvas's own size, not window.innerWidth: that one counts the
+       scrollbar, so the drawing came out squeezed toward the left. */
+    this.w = back.clientWidth || document.documentElement.clientWidth;
+    this.h = back.clientHeight || document.documentElement.clientHeight;
     for (const c of [back, front]) {
       c.width = Math.round(this.w * this.dpr);
       c.height = Math.round(this.h * this.dpr);

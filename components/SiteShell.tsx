@@ -1,4 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import { mono, sans, serif } from "@/app/fonts";
 import { AgentationToolbar } from "@/components/AgentationToolbar";
@@ -25,8 +26,13 @@ export function SiteShell({ children, trail = true }: { children: ReactNode; tra
     >
       <head>
         {/* Light or dark before first paint: the saved choice, else the
-            system preference. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+            system preference. Through next/script so Next puts it in the
+            head itself, outside the tree React hydrates: written by hand
+            it could land where React did not expect it on a first visit,
+            and React then threw the page away and drew it again. */}
+        <Script id="sagomak-theme" strategy="beforeInteractive">
+          {THEME_SCRIPT}
+        </Script>
       </head>
       <body className="min-h-screen bg-canvas text-ink font-sans antialiased">
         {/* Studio identity, on every page. Kept to what is verifiable: name,
