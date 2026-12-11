@@ -23,7 +23,7 @@ Anche questi sono in `lib/site.ts`.
 ## Pagina About (`app/versione-tour/(site)/about/page.tsx`)
 
 - [ ] Nomi di quattro fondatori su cinque: oggi c'è "[Name to add]", noti solo le iniziali DF, LC, GR, LB
-- [ ] Ruoli dei fondatori: oggi per tutti c'è "Founder"
+- [ ] Personaggi del team (pagina About): superpoteri e statistiche sono scherzosi e provvisori, da confermare o cambiare per ognuno; i personaggi disegnati sono generici e si possono adattare a ciascuno (capelli, colori, oggetto in mano)
 - [ ] Le tre regole dello studio ("Draw it first", "Quiet technology", "Made to last"): testo da confermare
 - [ ] Eventuali foto del team, al posto delle iniziali
 

@@ -316,18 +316,16 @@ export class Swarm {
         const y0 = this.uy[i];
         const z0 = this.uz[i];
         /* Breathing: slow waves over the surface. While it speaks the
-           voice runs through it: the sphere swells with each syllable and
-           ripples spread from its middle outwards, quick on loud sounds. */
+           voice runs through it as tight, strong ripples spreading from
+           its middle outwards. Every particle at the same spot moves the
+           same way, so the waves stay compact instead of scattering. */
         const v = this.voice;
         const wave =
           1 +
           0.06 * Math.sin(y0 * 4 + t * 1.6 + this.phase[i] * 0.2) +
           0.05 * Math.sin(x0 * 3 - t * 1.1) +
-          0.1 * this.pulse * Math.sin(this.phase[i] + t * 9) +
-          v * (0.2 + 0.26 * Math.sin(Math.abs(y0) * 7 - t * 13) + 0.12 * Math.sin(x0 * 5 + z0 * 4 + t * 9) + 0.1 * band) +
-          /* On the loudest sounds a few particles spring well out of the
-             surface, like sparks, and fall back as the voice drops. */
-          (this.q[i] > 0.82 ? 0.55 * v * v * (0.5 + 0.5 * Math.sin(this.phase[i] * 3 + t * 6)) : 0);
+          0.12 * this.pulse * Math.sin(y0 * 8 - t * 12) +
+          v * (0.24 + 0.34 * Math.sin(Math.abs(y0) * 10 - t * 15) + 0.16 * Math.sin(x0 * 6 + z0 * 5 + t * 11));
         /* The sphere turns slowly about a tilted axis. */
         const ry = t * 0.32;
         const x1 = x0 * Math.cos(ry) + z0 * Math.sin(ry);
@@ -616,7 +614,11 @@ export class Swarm {
          flight stays wild. */
       /* The flock is lazy while it wanders and quick round a finger. */
       const k = !second
-        ? this.k[i]
+        ? /* Stiffer while it speaks, so the particles keep up with the
+             ripples instead of trailing behind them. */
+          f.kind === "sphere"
+          ? this.k[i] * (1 + 5 * this.voice)
+          : this.k[i]
         : f.kind === "flock"
           ? this.k[i] * (f.at.on ? 3.4 : 1.3)
           : this.k[i] * 2.2;

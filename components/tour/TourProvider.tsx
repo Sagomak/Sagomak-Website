@@ -95,6 +95,30 @@ function frame(el: Element) {
   return clamp(window.scrollY + r.top - at, 0, max);
 }
 
+/* An app card inside a sideways row: the row glides until the card sits
+   at its start, so the swarm, which follows the card, slides with it. */
+function slideTo(el: Element) {
+  const row = el.closest<HTMLElement>("[data-slider]");
+  if (!row) return;
+  const pad = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
+  const from = row.scrollLeft;
+  const off = el.getBoundingClientRect().left - row.getBoundingClientRect().left;
+  const goal = clamp(from + off - pad, 0, row.scrollWidth - row.clientWidth);
+  if (Math.abs(goal - from) < 2) return;
+  /* Snapping would cut the glide short; it comes back once the row rests. */
+  row.style.scrollSnapType = "none";
+  const t0 = performance.now();
+  const dur = clamp(Math.abs(goal - from) * 0.9, 500, 1100);
+  const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const tick = (now: number) => {
+    const k = Math.min(1, (now - t0) / dur);
+    row.scrollLeft = from + (goal - from) * ease(k);
+    if (k < 1) requestAnimationFrame(tick);
+    else row.style.scrollSnapType = "";
+  };
+  requestAnimationFrame(tick);
+}
+
 export function useTour() {
   const c = useContext(Ctx);
   if (!c) throw new Error("useTour outside TourProvider");
@@ -177,7 +201,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (step.focus === "#tour-orb") camera.current = 0;
     else if (step.focus !== "body") {
       const el = document.querySelector(step.focus);
-      if (el) camera.current = frame(el);
+      if (el) {
+        camera.current = frame(el);
+        slideTo(el);
+      }
     }
 
     const a = audio.current!;
@@ -324,21 +351,40 @@ export function TourProvider({ children }: { children: ReactNode }) {
     let over: Element | null = null;
     idle.current = { f: cursor, share: 0.08 };
     s.setSecond(cursor);
-    const onMove = (e: PointerEvent) => {
-      pointer.current.x = e.clientX;
-      pointer.current.y = e.clientY;
+    const aim = (target: Element | null) => {
       if (menuOpen.current) return;
-      const hit = (e.target as Element | null)?.closest?.("a, button, [role='button']") ?? null;
+      const hit = target?.closest?.("a, button, [role='button']") ?? null;
       if (hit === over) return;
       over = hit;
       /* A different gesture each time, as if it had a mood. */
       const kinds = ["orbit", "brackets", "arrows", "trace"] as const;
       s.setSecond(hit ? { kind: kinds[Math.floor(Math.random() * kinds.length)], el: hit, pad: 8 } : cursor);
     };
+    const onMove = (e: PointerEvent) => {
+      pointer.current.x = e.clientX;
+      pointer.current.y = e.clientY;
+      aim(e.target as Element | null);
+    };
+    /* Scrolling with a trackpad or a wheel moves the page under a cursor
+       that stays still, and the browser sends no pointer event for that:
+       so on every scroll, look again at what is under the cursor now. */
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const { x, y } = pointer.current;
+        if (x < 0 || y < 0) return;
+        aim(document.elementFromPoint(x, y));
+      });
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     return () => {
       idle.current = null;
+      cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll, { capture: true });
       s.setSecond(null);
     };
   }, [state]);
@@ -553,15 +599,12 @@ export function TourStart() {
         state === "playing" || state === "paused" ? "pointer-events-none opacity-0" : ""
       }`}
     >
-      <button type="button" onClick={start} className="btn-amber">
-        <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
+      <button type="button" onClick={start} className="btn-amber !min-h-14 !gap-3 !px-9 !text-lg">
+        <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
           <path d="M7 5v14l12-7z" />
         </svg>
         {state === "done" ? "Replay the tour" : "Start the tour"}
       </button>
-      <a href="#tour-mission" className="btn-outline">
-        Explore on your own
-      </a>
     </div>
   );
 }

@@ -149,8 +149,9 @@ export function Nav({ agent = false }: { agent?: boolean }) {
       />
       <div id="nav-menu" data-open={open} inert={!open} className="nav-menu fixed inset-x-4 top-[5.25rem] md:hidden">
         <ul className="p-2">
-          {links.map((l, i) => {
-            const active = pathname.startsWith(l.href);
+          {/* The tour version's notebook list starts with the home page. */}
+          {(agent ? links : [{ href: "/", label: "Home" }, ...links]).map((l, i) => {
+            const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
             return (
               <li key={l.href} style={{ "--i": i } as React.CSSProperties} className="nav-menu-item">
                 <Link

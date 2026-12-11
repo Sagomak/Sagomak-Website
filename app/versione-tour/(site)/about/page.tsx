@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "@/components/VLink";
 import { HandArrow, HandNote, Mark } from "@/components/sketch/Hand";
 import { PageHero } from "@/components/tour/PageHero";
+import { CharacterSelect, type Character } from "@/components/tour/CharacterSelect";
+import { SimpleAppLoop } from "@/components/tour/SimpleAppLoop";
 import { suites } from "@/lib/products";
 import { hidden } from "@/lib/version-meta";
 
@@ -12,14 +14,14 @@ export const metadata: Metadata = hidden({
 });
 
 /* The five founders. Only the initials are known for sure; names and
-   roles are placeholders until the studio provides them (see
-   TODO-CONTENUTI.md). */
-const TEAM = [
-  { initials: "LF", name: "Leonardo Ferhati", role: "Founder" },
-  { initials: "DF", name: "[Name to add]", role: "Founder" },
-  { initials: "LC", name: "[Name to add]", role: "Founder" },
-  { initials: "GR", name: "[Name to add]", role: "Founder" },
-  { initials: "LB", name: "[Name to add]", role: "Founder" },
+   the playful powers and stats are placeholders until the studio
+   provides them (see TODO-CONTENUTI.md). */
+const TEAM: Character[] = [
+  { initials: "LF", name: "Leonardo Ferhati", power: "Turns napkins into apps", stats: [["ideas", 5], ["coffee", 4], ["patience", 3]] },
+  { initials: "DF", name: "", power: "Hears what you did not say", stats: [["ideas", 4], ["coffee", 3], ["patience", 5]] },
+  { initials: "LC", name: "", power: "Removes one more button", stats: [["ideas", 3], ["coffee", 5], ["patience", 4]] },
+  { initials: "GR", name: "", power: "Fixes it before you notice", stats: [["ideas", 4], ["coffee", 5], ["patience", 2]] },
+  { initials: "LB", name: "", power: "Makes the machine polite", stats: [["ideas", 3], ["coffee", 2], ["patience", 5]] },
 ];
 
 /* How an app comes to be, in the studio's own order. */
@@ -84,6 +86,32 @@ export default function AboutPage() {
         </dl>
       </section>
 
+      {/* What every app is for, and a loop that shows it. */}
+      <section aria-labelledby="goal-title" className="mx-auto max-w-7xl px-6 pt-20 md:px-10 md:pt-28">
+        <div className="grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-16">
+          <div>
+            <p className="label-mono mb-3">what we are after</p>
+            <h2 id="goal-title" className="section-title">
+              One press. The app does <Mark>the rest</Mark>.
+            </h2>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink">
+              Every app we make has the same goal: use artificial intelligence to take the work off your hands, so what stays on
+              screen is as simple as it can be. A few clear buttons, nothing to study, no settings to learn.
+            </p>
+            <p className="mt-4 max-w-xl leading-relaxed text-muted">
+              The intelligence works behind the scenes. It reads the context, makes the small decisions you
+              would rather skip, and tells you when it is done. You keep the choice; the app does the chores.
+            </p>
+            <HandNote on="view" arrow className="mt-6 hidden -rotate-3 md:inline-flex">
+              like this
+            </HandNote>
+          </div>
+          <div className="mx-auto w-full max-w-[260px] md:max-w-[340px]">
+            <SimpleAppLoop className="h-auto w-full" />
+          </div>
+        </div>
+      </section>
+
       {/* The founders. */}
       <section aria-labelledby="team-title" className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-28">
         <div className="section-rule">
@@ -94,27 +122,7 @@ export default function AboutPage() {
             </h2>
           </div>
         </div>
-        <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-          {TEAM.map((p, i) => (
-            <li
-              key={p.initials}
-              data-sketch="card"
-              className="group relative flex flex-col items-start rounded-[20px] border border-rule bg-surface p-5"
-            >
-              <span
-                data-sketch="pill"
-                className={`relative grid size-16 place-items-center rounded-full font-hand text-2xl ${
-                  ["bg-ink text-canvas", "bg-amber-800 text-parchment", "bg-amber-600 text-ink", "bg-amber-400 text-ink", "bg-amber-200 text-ink"][i]
-                } founder-disc`}
-                style={{ "--sk-fill": ["var(--ink)", "#603206", "#a8620c", "#e8a020", "#f5d98a"][i] } as React.CSSProperties}
-              >
-                {p.initials}
-              </span>
-              <p className="mt-4 font-serif text-lg font-bold leading-tight text-ink">{p.name}</p>
-              <p className="mt-1 text-sm text-muted">{p.role}</p>
-            </li>
-          ))}
-        </ul>
+        <CharacterSelect cast={TEAM} />
       </section>
 
       {/* Method: from a note on paper to an app on the phone. */}

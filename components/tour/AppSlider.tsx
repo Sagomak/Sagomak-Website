@@ -32,7 +32,7 @@ export function AppSlider() {
   };
 
   return (
-    <div className="mt-14">
+    <div>
       <div className="flex items-end justify-between gap-4">
         <p className="label-mono">All our apps</p>
         <div className="flex gap-2">
@@ -42,10 +42,11 @@ export function AppSlider() {
       </div>
       <ul
         ref={row}
+        data-slider
         className="no-scrollbar -mx-6 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 py-3 md:-mx-10 md:scroll-px-10 md:px-10"
       >
         {APPS.map(({ suite, app }) => (
-          <li key={app.slug} className="w-[240px] shrink-0 snap-start">
+          <li key={app.slug} id={`tour-app-${app.slug}`} className="w-[240px] shrink-0 snap-start">
             <Link
               href={`/suites/${suite.id}`}
               data-sketch="soft"

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "@/components/VLink";
 import { PostGrid } from "@/components/PostCard";
 import { SuiteCards } from "@/components/SuiteCards";
@@ -6,13 +5,6 @@ import { HandArrow, HandNote, Mark } from "@/components/sketch/Hand";
 import { AppSlider } from "@/components/tour/AppSlider";
 import { TourStart } from "@/components/tour/TourProvider";
 import { getLatestPosts } from "@/lib/posts";
-import { suites } from "@/lib/products";
-
-/* The two apps the tour talks about. */
-const FEATURED = ["mysellingmate", "mygrowth"].map((slug) => {
-  const suite = suites.find((s) => s.products.some((p) => p.slug === slug))!;
-  return { suite, app: suite.products.find((p) => p.slug === slug)! };
-});
 
 const PILLARS = [
   { title: "A new interaction", text: "Software that follows how people think, instead of asking them to learn it." },
@@ -21,14 +13,15 @@ const PILLARS = [
 ];
 
 /**
- * Tour version, home. A classic page (studio, mission, two apps,
+ * Tour version, home. A classic page (studio, mission, every app,
  * the four suites, the journal) with Sagomak on top: a sphere of
  * particles that, on request, gives a short spoken tour and flies over
  * what it is talking about. The hand-drawn layer (see DESIGN.md) is the
  * human half of the brand: notes in the margin, marked words, drawn cards.
  */
 export default function TourHome() {
-  const posts = getLatestPosts(3);
+  /* Four on phones, two rows of two; three in a row on wide screens. */
+  const posts = getLatestPosts(4);
 
   return (
     <main className="relative z-10 pt-16">
@@ -51,7 +44,7 @@ export default function TourHome() {
       </section>
 
       {/* Mission. */}
-      <section id="tour-mission" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-20 md:px-10 md:py-28">
+      <section id="tour-mission" className="mx-auto max-w-7xl scroll-mt-24 px-6 pb-20 pt-8 md:px-10 md:pb-28 md:pt-16">
         <p className="label-mono mb-3">Our mission</p>
         <h2
           id="tour-mission-title"
@@ -59,48 +52,18 @@ export default function TourHome() {
         >
           A new way for people and machines to <Mark kind="circle">talk</Mark> to each other.
         </h2>
-        <div id="tour-pillars" className="mt-14 grid gap-6 md:grid-cols-3">
-          {PILLARS.map((p, i) => (
-            <div key={p.title} data-sketch="soft" className="relative rounded-[22px] border border-rule bg-surface p-6 md:p-7">
-              <span aria-hidden className="font-hand text-2xl text-[color:var(--sk-note)]">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-2 font-sans text-lg font-semibold text-ink">{p.title}</h3>
-              <p className="mt-2 leading-relaxed text-muted">{p.text}</p>
+        <div id="tour-pillars" className="mt-10 grid gap-3 md:mt-14 md:grid-cols-3 md:gap-6">
+          {PILLARS.map((p) => (
+            <div key={p.title} data-sketch="soft" className="relative rounded-[22px] border border-rule bg-surface px-5 py-4 md:p-7">
+              <h3 className="font-hand text-[1.6rem] leading-tight text-[color:var(--sk-note)] md:text-3xl">{p.title}</h3>
+              <p className="mt-1 text-[15px] leading-snug text-muted md:mt-2 md:text-base md:leading-relaxed">{p.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Two apps, the ones the tour presents. */}
-      <section className="mx-auto max-w-7xl px-6 pb-12 pt-20 md:px-10 md:pt-28">
-        <p className="label-mono mb-6">Two of our apps</p>
-        <div className="grid gap-8 md:grid-cols-2">
-          {FEATURED.map(({ suite, app }) => (
-            <article
-              key={app.slug}
-              id={`tour-app-${app.slug}`}
-              data-sketch="card"
-              className="group relative flex flex-col rounded-[24px] border border-rule bg-surface p-7 md:p-8"
-            >
-              <HandNote arrow className="absolute -top-4 right-6 rotate-[-3deg]">
-                meet the suite
-              </HandNote>
-              <div className="flex items-center gap-4">
-                <Image src={app.iconSrc} alt="" width={64} height={64} className="size-16 rounded-[18px]" />
-                <div>
-                  <h3 className="font-serif text-2xl font-bold text-ink">{app.name}</h3>
-                  <p className="label-mono mt-1">{suite.name}</p>
-                </div>
-              </div>
-              <p className="mt-6 text-lg leading-relaxed text-ink">{app.tagline}</p>
-              <Link href={`/suites/${suite.id}`} className="link-arrow mt-6 self-start">
-                See {suite.name}
-                <HandArrow className="text-current [&_path]:![stroke-dashoffset:0]" />
-              </Link>
-            </article>
-          ))}
-        </div>
+      {/* Every app, in a row that slides. The tour points at two of them. */}
+      <section className="mx-auto max-w-7xl px-6 pb-12 md:px-10">
         <AppSlider />
       </section>
 
@@ -117,7 +80,7 @@ export default function TourHome() {
               </h2>
             </div>
           </div>
-          <div className="pb-1.5 pr-1.5">
+          <div className="pb-1.5 pr-1.5 lg:[&_.grid>*:nth-child(4)]:hidden">
             <PostGrid posts={posts} />
           </div>
           <Link href="/blog" className="link-arrow mt-8">
