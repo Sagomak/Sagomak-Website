@@ -154,6 +154,20 @@ export function TourProvider({ children }: { children: ReactNode }) {
      the cursor, or the flock on a touch screen. The menu hands it back. */
   const idle = useRef<{ f: Formation; share: number } | null>(null);
 
+  /* A new page always opens at its top, even if the menu link or the one
+     clicked asked to keep the scroll. A link to an anchor still lands on
+     it. The first render is the visit itself and is left to the browser. */
+  const firstPath = useRef(true);
+  useEffect(() => {
+    if (firstPath.current) {
+      firstPath.current = false;
+      return;
+    }
+    if (window.location.hash) return;
+    camera.current = null;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
   /* The swarm lives as long as the page. */
   useEffect(() => {
     const back = backRef.current;
