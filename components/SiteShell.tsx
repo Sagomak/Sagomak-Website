@@ -1,7 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import type { ReactNode } from "react";
-import { mono, sans, serif } from "@/app/fonts";
+import { hand, mono, sans, script, serif } from "@/app/fonts";
 import { AgentationToolbar } from "@/components/AgentationToolbar";
 import { CursorTrail } from "@/components/CursorTrail";
 import { JsonLd } from "@/components/JsonLd";
@@ -16,11 +16,21 @@ import "@/app/globals.css";
  */
 /** `trail`: the line that follows the cursor. Off where something else
     already does that, like the tour version's swarm. */
-export function SiteShell({ children, trail = true }: { children: ReactNode; trail?: boolean }) {
+/** `look`: "sketch" switches on the hand-drawn layer (see DESIGN.md). */
+export function SiteShell({
+  children,
+  trail = true,
+  look,
+}: {
+  children: ReactNode;
+  trail?: boolean;
+  look?: "sketch";
+}) {
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${serif.variable} ${mono.variable}`}
+      className={`${sans.variable} ${serif.variable} ${mono.variable} ${hand.variable} ${script.variable}`}
+      data-look={look}
       /* The theme script sets data-theme before React hydrates. */
       suppressHydrationWarning
     >

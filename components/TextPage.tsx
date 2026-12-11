@@ -39,7 +39,7 @@ export function TextPage({
     <main className="relative z-10">
       {/* Skip-link target: after the nav, so "Skip to content" skips it. */}
       <div id="main" tabIndex={-1} className="outline-none" />
-      <section className="relative bg-canvas pt-14 pb-16 md:pt-16 md:pb-20">
+      <section className="relative bg-canvas pb-16 pt-[calc(var(--nav-h)+3.5rem)] md:pb-20 md:pt-[calc(var(--nav-h)+4.5rem)]">
         <div className="mx-auto max-w-7xl px-6 md:px-10">
           {/* The header and the prose share one 34rem column, centred in
               the container; the text inside it stays left-aligned. `wide`

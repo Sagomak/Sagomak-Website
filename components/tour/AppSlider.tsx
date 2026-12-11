@@ -42,13 +42,14 @@ export function AppSlider() {
       </div>
       <ul
         ref={row}
-        className="no-scrollbar -mx-6 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 md:-mx-10 md:scroll-px-10 md:px-10"
+        className="no-scrollbar -mx-6 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 py-3 md:-mx-10 md:scroll-px-10 md:px-10"
       >
         {APPS.map(({ suite, app }) => (
           <li key={app.slug} className="w-[240px] shrink-0 snap-start">
             <Link
               href={`/suites/${suite.id}`}
-              className="group flex h-full flex-col rounded-[24px] border border-rule bg-surface p-5 transition-colors hover:border-amber/60"
+              data-sketch="soft"
+              className="group relative flex h-full flex-col rounded-[24px] border border-rule bg-surface p-5 transition-[colors,transform] duration-200 hover:-translate-y-0.5 hover:border-amber/60"
             >
               <Image src={app.iconSrc} alt="" width={48} height={48} className="size-12 rounded-[14px]" />
               <span className="mt-4 font-serif text-xl font-bold text-ink">{app.name}</span>
@@ -69,6 +70,7 @@ function Arrow({ label, d, disabled, onClick }: { label: string; d: string; disa
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
+      data-sketch="pill"
       className="inline-grid size-10 place-items-center rounded-full border border-rule text-ink transition-opacity hover:text-amber-deep disabled:opacity-30"
     >
       <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -325,17 +325,20 @@ header {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee var(--marquee-duration, 30s) linear infinite;
+  /* Moved by components/Marquee.tsx, so a finger can take over. */
+  will-change: transform;
 }
 
-.marquee-reverse {
-  animation-direction: reverse;
+/* Sideways drags belong to the row; up and down still scroll the page. */
+.marquee {
+  touch-action: pan-y;
+  cursor: grab;
 }
-
-/* Pause so a moving link can be clicked or read */
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
+.marquee.is-dragging {
+  cursor: grabbing;
+}
+.marquee.is-dragging a {
+  pointer-events: none;
 }
 
 /* Trailing padding (not gap) keeps both copies the same width, so -50% is exact */
@@ -350,10 +353,6 @@ header {
   margin-right: var(--marquee-gap);
 }
 
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-fade-in {
@@ -365,8 +364,11 @@ header {
             mask-image: none;
   }
   .marquee-track {
-    animation: none;
     width: auto;
+    transform: none !important;
+  }
+  .marquee {
+    cursor: auto;
   }
   .marquee-group,
   .marquee-set {
@@ -1051,5 +1053,515 @@ html:has(.home-screen) {
   .nav-menu[data-open="true"] .nav-menu-item {
     transition: opacity 150ms ease;
     transform: none;
+  }
+}
+
+/* Suite sketches: pencil contours in ink, a few amber details. With a
+   mouse the hatching waits: on hovering the card it is drawn in, stroke
+   by stroke and very fast, sweeping across each shape; on leaving it
+   lifts at once. On a touch screen the sketch is shown whole. */
+.suite-sketch .p { stroke: var(--ink); }
+.suite-sketch .a { stroke: var(--amber-dim); }
+[data-theme="dark"] .suite-sketch .a { stroke: var(--amber); }
+
+@media (hover: hover) and (pointer: fine) {
+  .suite-sketch-hatch path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 120ms ease-in;
+  }
+  .group:hover .suite-sketch-hatch path,
+  .group:focus-visible .suite-sketch-hatch path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 110ms cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i) * 220ms);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .suite-sketch-hatch path,
+  .group:hover .suite-sketch-hatch path,
+  .group:focus-visible .suite-sketch-hatch path { transition: none; }
+}
+
+/* =====================================================================
+   Sketch look (tour version, <html data-look="sketch">). See DESIGN.md.
+   High tech drawn by hand: the drawn outlines come from SketchLayer, the
+   marks and notes from components/sketch/Hand.tsx. Outside this look the
+   accents are hidden and every component keeps its own style.
+   ===================================================================== */
+/* In the components layer, so a page's own utilities (hidden on phones,
+   shown from md up, and so on) still decide where a note appears. */
+@layer components {
+  .mark-svg,
+  .hand-note {
+    display: none;
+  }
+  :where([data-look="sketch"]) .hand-note {
+    display: inline-flex;
+  }
+}
+
+[data-look="sketch"] {
+  --sk-ink: var(--ink);
+  --sk-mark: #e8a020;
+  --sk-note: #b06a0a;
+  --sk-dot: rgba(10, 15, 30, 0.07);
+}
+[data-look="sketch"][data-theme="dark"] {
+  --sk-mark: #e8a020;
+  --sk-note: #f0c44a;
+  --sk-dot: rgba(247, 245, 240, 0.055);
+}
+
+/* Dotted paper: the page is a sheet with a faint grid of points, the same
+   points the swarm is made of. */
+[data-look="sketch"] body {
+  background-image: radial-gradient(var(--sk-dot) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+/* Drawn shapes. The element's own box is switched off; the SVG behind
+   its content is the shape. */
+[data-look="sketch"] .sk-host {
+  isolation: isolate;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.sk {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+.sk .sk-fill {
+  fill: var(--sk-fill, var(--surface));
+  stroke: none;
+}
+.sk .sk-line,
+.sk .sk-shadow-line {
+  fill: none;
+  stroke: var(--sk-stroke, var(--sk-ink));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sk .sk-line-2 {
+  opacity: 0.7;
+}
+.sk .sk-shadow-line {
+  opacity: 0.5;
+}
+.sk .sk-hatch-line {
+  fill: none;
+  stroke: var(--sk-ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+[data-look="sketch"] .btn-amber { --sk-fill: #cc8010; }
+[data-look="sketch"] .btn-amber:hover { --sk-fill: #e8a020; }
+[data-look="sketch"] .btn-ink { --sk-fill: var(--ink); }
+[data-look="sketch"] .btn-ink:hover { --sk-fill: #cc8010; }
+[data-look="sketch"] .btn-outline { --sk-fill: transparent; }
+/* The featured journal series is drawn like the others (dark card in the
+   dark theme, light in the light one), so its text takes the normal
+   colours instead of the inverted ones it has on an ink fill. */
+[data-look="sketch"] .series-featured .text-canvas { color: rgb(var(--rgb-ink)); }
+[data-look="sketch"] .series-featured .text-muted-ink { color: rgb(var(--rgb-muted)); }
+[data-look="sketch"] .series-featured :is(.text-canvas\/60) { color: rgb(var(--rgb-muted)); }
+[data-look="sketch"] .series-featured:hover :is(.text-canvas\/60) { color: rgb(var(--rgb-ink)); }
+[data-look="sketch"] .btn-outline:hover { --sk-stroke: #cc8010; }
+[data-look="sketch"] .badge-live { --sk-fill: #ddf4e6; --sk-stroke: #0a0f1e; }
+[data-look="sketch"] .badge-soon { --sk-fill: #faeeca; --sk-stroke: #0a0f1e; }
+[data-look="sketch"] :is(.btn-amber, .btn-ink, .btn-outline) {
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1), color 0.2s ease;
+}
+[data-look="sketch"] :is(.btn-amber, .btn-ink, .btn-outline):hover {
+  transform: translate(-1px, -2px) rotate(-0.6deg);
+}
+[data-look="sketch"] :is(.btn-amber, .btn-ink, .btn-outline):active {
+  transform: translate(1px, 1px);
+}
+
+/* The card's shadow is coloured in when you look at it: on hover with a
+   mouse, stroke by stroke in about a quarter of a second. On a touch
+   screen it is simply there. */
+@media (hover: hover) and (pointer: fine) {
+  .sk-hatch-line {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 120ms ease-in;
+  }
+  .sk-host:is(:hover, :focus-visible, :focus-within) > .sk .sk-hatch-line {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 110ms cubic-bezier(0.3, 0.7, 0.4, 1) calc(var(--i) * 200ms);
+  }
+}
+
+/* Handwritten labels: the small line above a section title. */
+[data-look="sketch"] .label-mono {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--sk-note);
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+}
+
+/* The section hairline becomes a pen line with a slight wave. */
+[data-look="sketch"] .section-rule::after {
+  height: 8px;
+  background: var(--sk-ink);
+  opacity: 0.28;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8'><path d='M0 4 C 40 2.4, 70 5.6, 110 4.2 S 190 2.6, 230 4.4 S 280 5, 300 4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/></svg>") repeat-x left center / 300px 8px;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8'><path d='M0 4 C 40 2.4, 70 5.6, 110 4.2 S 190 2.6, 230 4.4 S 280 5, 300 4' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/></svg>") repeat-x left center / 300px 8px;
+}
+
+/* Marks: words underlined or circled in amber, drawn on in view. */
+[data-look="sketch"] .mark {
+  position: relative;
+  white-space: nowrap;
+}
+[data-look="sketch"] .mark-svg {
+  display: block;
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.mark-underline .mark-svg {
+  left: -2%;
+  width: 104%;
+  bottom: -0.2em;
+  height: 0.38em;
+}
+.mark-circle .mark-svg {
+  left: -9%;
+  width: 118%;
+  top: -0.22em;
+  height: calc(100% + 0.44em);
+}
+.mark-svg path {
+  fill: none;
+  stroke: var(--sk-mark);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.3, 0.7, 0.4, 1) calc(0.2s + var(--i, 0) * 0.5s);
+}
+.mark-circle .mark-svg path {
+  stroke-width: 2.4;
+}
+.mark.is-drawn .mark-svg path {
+  stroke-dashoffset: 0;
+}
+
+/* Handwritten notes that write themselves. */
+[data-look="sketch"] .hand-note {
+  align-items: flex-end;
+  gap: 0.2rem;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--sk-note);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.hand-note-text {
+  display: inline-block;
+  clip-path: inset(-20% 102% -30% -4%);
+  transition: clip-path 0.22s ease-in;
+}
+.hand-arrow {
+  width: 2.1rem;
+  height: 1rem;
+  overflow: visible;
+}
+.hand-arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.15s ease-in;
+}
+.hand-note-view.is-drawn .hand-note-text,
+.group:is(:hover, :focus-visible) .hand-note-hover .hand-note-text {
+  clip-path: inset(-20% -6% -30% -4%);
+  transition: clip-path 0.5s cubic-bezier(0.45, 0.05, 0.3, 1) 0.05s;
+}
+.hand-note-view.is-drawn .hand-arrow path,
+.group:is(:hover, :focus-visible) .hand-note-hover .hand-arrow path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s cubic-bezier(0.3, 0.7, 0.4, 1) 0.45s;
+}
+.group:is(:hover, :focus-visible) .hand-note-hover .hand-arrow-head {
+  transition-delay: 0.68s;
+}
+/* No hover on a touch screen: hover notes stay hidden, unless they carry
+   something worth seeing, then they are simply written. */
+@media not ((hover: hover) and (pointer: fine)) {
+  [data-look="sketch"] .hand-note-hover:not(.hand-note-touch) {
+    display: none !important;
+  }
+  .hand-note-touch .hand-note-text {
+    clip-path: none;
+  }
+  .hand-note-touch .hand-arrow path {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark-svg path,
+  .hand-note-text,
+  .hand-arrow path,
+  .sk-hatch-line {
+    transition: none !important;
+  }
+}
+
+/* The footer sits on a sheet a shade off the page, with the dots. */
+[data-look="sketch"] .footer-paper {
+  background-color: var(--canvas-dark);
+}
+
+/* Sections let the dotted paper through. */
+[data-look="sketch"] :is(section, div).bg-canvas {
+  background-color: transparent;
+}
+
+/* The method's path, drawn from the first step to the last. */
+.method-path path {
+  fill: none;
+  stroke: var(--sk-ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  opacity: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+.method-path {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.4s cubic-bezier(0.45, 0.05, 0.3, 1) 0.2s;
+}
+.method-path.is-drawn {
+  clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .method-path { transition: none; }
+}
+
+/* Navigation in the sketch look: the current section is circled by hand;
+   hovering another one circles it too, quickly. */
+.nav-loop {
+  display: none;
+}
+[data-look="sketch"] .nav-glow::before,
+[data-look="sketch"] .nav-glow::after {
+  display: none;
+}
+[data-look="sketch"] .nav-loop {
+  display: block;
+  position: absolute;
+  inset: 2px -4px;
+  width: calc(100% + 8px);
+  height: calc(100% - 4px);
+  overflow: visible;
+  pointer-events: none;
+}
+[data-look="sketch"] .nav-loop path {
+  fill: none;
+  stroke: var(--sk-mark);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.25s ease-in;
+}
+[data-look="sketch"] .nav-glow.is-active .nav-loop path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-look="sketch"] .nav-glow:hover .nav-loop path,
+  [data-look="sketch"] .nav-glow:focus-visible .nav-loop path {
+    stroke-dashoffset: 0;
+    opacity: 0.75;
+    transition: stroke-dashoffset 0.4s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+}
+[data-look="sketch"] .nav-num {
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  color: var(--sk-note);
+}
+
+.minigame-doodle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lost-doodle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Suite cards: with a mouse, in the sketch look, the handwritten
+   "explore" replaces the Explore link and shows only on hover. */
+@media (hover: hover) and (pointer: fine) {
+  [data-look="sketch"] .suite-explore {
+    display: none;
+  }
+}
+
+/* Notes: journal cards as sticky notes, the bottom right corner folded
+   over. Paper yellow with dark ink in both themes, like a real note on a
+   desk; each one sits a little crooked and straightens up when you point
+   at it. */
+[data-look="sketch"] [data-sketch="note"] {
+  --sk-paper: #fbf0c4;
+  --sk-paper-fold: #ecd78c;
+  --sk-ink: #0a0f1e;
+  --ink: #0a0f1e;
+  --rgb-ink: 10 15 30;
+  --rgb-muted: 74 72 60;
+  --rgb-amber-deep: 149 87 8;
+  --rgb-canvas: 236 215 140;
+  color: #0a0f1e;
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+[data-look="sketch"][data-theme="dark"] [data-sketch="note"] {
+  --sk-paper: #f1e3ad;
+  --sk-paper-fold: #d9c27a;
+}
+[data-look="sketch"] [data-sketch="note"]:nth-child(3n + 1) { transform: rotate(-1.1deg); }
+[data-look="sketch"] [data-sketch="note"]:nth-child(3n + 2) { transform: rotate(0.8deg) translateY(4px); }
+[data-look="sketch"] [data-sketch="note"]:nth-child(3n + 3) { transform: rotate(-0.4deg) translateY(-2px); }
+@media (hover: hover) and (pointer: fine) {
+  [data-look="sketch"] [data-sketch="note"]:is(:hover, :focus-visible) {
+    transform: rotate(0deg) translateY(-5px);
+  }
+}
+.sk-note .sk-paper {
+  fill: var(--sk-paper);
+}
+.sk-note {
+  filter: drop-shadow(0 7px 9px rgba(10, 15, 30, 0.16)) drop-shadow(0 1px 1px rgba(10, 15, 30, 0.12));
+  transition: filter 0.35s ease;
+}
+[data-theme="dark"] .sk-note {
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sk-host:is(:hover, :focus-visible) > .sk-note {
+    filter: drop-shadow(0 14px 16px rgba(10, 15, 30, 0.2)) drop-shadow(0 2px 2px rgba(10, 15, 30, 0.1));
+  }
+  [data-theme="dark"] .sk-host:is(:hover, :focus-visible) > .sk-note {
+    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.65));
+  }
+}
+.sk-note .sk-fold {
+  fill: var(--sk-paper-fold);
+}
+.sk-note .sk-fold-line {
+  opacity: 0.85;
+}
+[data-look="sketch"] [data-sketch="note"] .post-cover {
+  border-radius: 3px;
+}
+
+/* Suite cards as folders: a tab with the suite's number, and a sheet of
+   the notes' yellow paper inside that rises when you point at it. The
+   top padding leaves room for the tab and the folder's lip (TAB + LIP in
+   SketchLayer). */
+.folder-tab-label {
+  display: none;
+}
+[data-look="sketch"] [data-sketch="folder"] {
+  --sk-paper: #fbf0c4;
+  padding-top: calc(36px + 0.875rem);
+}
+@media (min-width: 640px) {
+  [data-look="sketch"] [data-sketch="folder"] {
+    padding-top: calc(36px + 1.4rem);
+  }
+}
+[data-look="sketch"][data-theme="dark"] [data-sketch="folder"] {
+  --sk-paper: #f1e3ad;
+}
+[data-look="sketch"] .folder-tab-label {
+  display: block;
+  position: absolute;
+  top: 1px;
+  left: 0.85rem;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  line-height: 24px;
+  color: var(--sk-note);
+  white-space: nowrap;
+}
+.sk-folder .sk-folder-back {
+  fill: var(--canvas-dark);
+}
+[data-theme="dark"] .sk-folder .sk-folder-back {
+  fill: #111a2e;
+}
+.sk-folder .sk-paper {
+  fill: var(--sk-paper);
+}
+.sk-folder .sk-sheet-rule {
+  fill: none;
+  stroke: #0a0f1e;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.3;
+}
+.sk-folder .sk-sheet {
+  transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.sk-folder .sk-hatch-line {
+  stroke: var(--sk-mark);
+  opacity: 0.85;
+}
+[data-look="sketch"] [data-sketch="folder"] {
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sk-host:is(:hover, :focus-visible) > .sk-folder .sk-sheet {
+    transform: translateY(-15px) rotate(-1.2deg);
+  }
+  [data-look="sketch"] [data-sketch="folder"]:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-folder .sk-sheet,
+  [data-look="sketch"] [data-sketch="folder"] {
+    transition: none;
+  }
+}
+[data-look="sketch"] .folder-tab-label {
+  transition: color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-look="sketch"] [data-sketch="folder"]:is(:hover, :focus-visible) .folder-tab-label {
+    color: #0a0f1e;
+  }
+}
+/* On a touch screen there is no hover to colour the tab in. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .sk-folder .sk-hatch {
+    display: none;
   }
 }

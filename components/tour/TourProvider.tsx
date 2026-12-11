@@ -28,12 +28,72 @@ function rest(): { f: Formation; visible: number } {
   if (document.getElementById("tour-orb")) return { f: HOME, visible: 1 };
   const burger = document.getElementById("nav-burger");
   const el = burger?.getClientRects().length ? burger : document.getElementById("nav-logo");
-  return { f: { kind: "sphere", el: el ?? undefined, r: 31, lift: true }, visible: 0.16 };
+  /* On a touch screen the wandering flock is Sagomak away from home, so
+     the small sphere stays out of sight (it is still where the menu's
+     particles come from). */
+  const touch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  return { f: { kind: "sphere", el: el ?? undefined, r: 31, lift: true }, visible: touch ? 0 : 0.16 };
 }
 
 const Ctx = createContext<TourCtx | null>(null);
 
+/* Listens to the voice while it plays, so the sphere can move with it.
+   Built once, inside the click that starts the tour (browsers only let
+   audio start there). Without it the sphere follows a made up rhythm. */
+type Ear = { ctx: AudioContext; an: AnalyserNode; buf: Uint8Array<ArrayBuffer> };
+
+function makeEar(a: HTMLAudioElement): Ear | null {
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    const ctx = new AC();
+    const an = ctx.createAnalyser();
+    an.fftSize = 512;
+    an.smoothingTimeConstant = 0.5;
+    ctx.createMediaElementSource(a).connect(an);
+    an.connect(ctx.destination);
+    return { ctx, an, buf: new Uint8Array(an.fftSize) };
+  } catch {
+    return null;
+  }
+}
+
+/* How loud the voice is now, 0 to 1: the waveform's RMS, lifted so that
+   ordinary speech reaches the top of the range. */
+function loudness(ear: Ear) {
+  ear.an.getByteTimeDomainData(ear.buf);
+  let sum = 0;
+  for (let i = 0; i < ear.buf.length; i++) {
+    const d = (ear.buf[i] - 128) / 128;
+    sum += d * d;
+  }
+  const rms = Math.sqrt(sum / ear.buf.length);
+  return clamp((rms - 0.012) * 7, 0, 1);
+}
+
+/* A voice-like rhythm for when there is nothing to listen to (sound off,
+   or the recording did not load): syllables on top of a slower phrase. */
+function fakeLoudness(t: number) {
+  const syl = 0.5 + 0.5 * Math.sin(t * 17);
+  const phrase = 0.55 + 0.45 * Math.sin(t * 4.3 + 1);
+  return 0.9 * syl * phrase;
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/* The scroll position that shows the element whole in the space left
+   between the bar and the captions (which cover the bottom of a phone):
+   centred if it fits, from its top if it is taller. */
+function frame(el: Element) {
+  const r = el.getBoundingClientRect();
+  const top = 64 + 12;
+  const caption = document.querySelector(".tour-caption")?.getBoundingClientRect();
+  const bottom = (caption && caption.height ? caption.top : window.innerHeight) - 12;
+  const room = bottom - top;
+  const at = r.height <= room ? top + (room - r.height) / 2 : top;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  return clamp(window.scrollY + r.top - at, 0, max);
+}
 
 export function useTour() {
   const c = useContext(Ctx);
@@ -52,6 +112,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const frontRef = useRef<HTMLCanvasElement>(null);
   const swarm = useRef<Swarm | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const ear = useRef<Ear | null>(null);
   const run = useRef(0);
   const paused = useRef(false);
   const skip = useRef(false);
@@ -65,6 +126,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const camera = useRef<number | null>(null);
   const pathname = useSitePath();
   const menuOpen = useRef(false);
+  /* What the small group does when nothing else needs it: the comet on
+     the cursor, or the flock on a touch screen. The menu hands it back. */
+  const idle = useRef<{ f: Formation; share: number } | null>(null);
 
   /* The swarm lives as long as the page. */
   useEffect(() => {
@@ -76,7 +140,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     swarm.current = s;
     const r = rest();
     s.set(r.f);
-    s.setVisible(r.visible);
+    s.setVisible(r.visible, true);
     s.start();
     const onResize = () => s.resize(back, front);
     const onTheme = () => requestAnimationFrame(() => s.readColors());
@@ -99,17 +163,21 @@ export function TourProvider({ children }: { children: ReactNode }) {
     const s = swarm.current;
     setIndex(i);
     setShown(0);
-    s?.set(step.swarm);
+    /* The closing words point at the sections. On a phone they are in the
+       menu, so the swarm circles the menu button instead. */
+    const burger = document.getElementById("nav-burger");
+    const f: Formation =
+      step.id === "end" && burger?.getClientRects().length ? { kind: "orbit", el: burger, pad: 7, lift: true } : step.swarm;
+    s?.set(f);
+    /* Around a button that small, a third of the swarm is a halo; all of
+       it would be a blob. */
+    s?.setVisible(f === step.swarm ? 1 : 0.34);
     /* The page does not jump: it is told where the swarm is heading, and
        follows it there (see the camera below). */
     if (step.focus === "#tour-orb") camera.current = 0;
     else if (step.focus !== "body") {
       const el = document.querySelector(step.focus);
-      if (el) {
-        const r = el.getBoundingClientRect();
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        camera.current = clamp(window.scrollY + r.top + r.height / 2 - window.innerHeight / 2, 0, max);
-      }
+      if (el) camera.current = frame(el);
     }
 
     const a = audio.current!;
@@ -140,7 +208,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
         }
         setShown(n);
         const over = voiced ? a.ended : clock >= step.clip.duration + 0.15;
+        /* The sphere speaks with the voice: its real loudness when it can
+           be heard, a rhythm in time with the words when it cannot. */
+        if (paused.current || over) s?.speak(0);
+        else if (voiced && !a.muted && ear.current && ear.current.ctx.state === "running") s?.speak(loudness(ear.current));
+        else s?.speak(fakeLoudness(t));
         if (skip.current || over) {
+          s?.speak(0);
           a.pause();
           setShown(step.text.length);
           return resolve();
@@ -154,6 +228,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const finish = useCallback(() => {
     run.current++;
     audio.current?.pause();
+    swarm.current?.speak(0);
     paused.current = false;
     camera.current = null;
     const r = rest();
@@ -190,7 +265,11 @@ export function TourProvider({ children }: { children: ReactNode }) {
 
   const start = useCallback(() => {
     /* Created inside the click, so the browser lets it play. */
-    if (!audio.current) audio.current = new Audio();
+    if (!audio.current) {
+      audio.current = new Audio();
+      ear.current = makeEar(audio.current);
+    }
+    void ear.current?.ctx.resume().catch(() => {});
     audio.current.muted = muted;
     const id = ++run.current;
     paused.current = false;
@@ -243,6 +322,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const cursor = { kind: "comet" as const, at: pointer.current };
     let over: Element | null = null;
+    idle.current = { f: cursor, share: 0.08 };
     s.setSecond(cursor);
     const onMove = (e: PointerEvent) => {
       pointer.current.x = e.clientX;
@@ -257,39 +337,40 @@ export function TourProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
+      idle.current = null;
       window.removeEventListener("pointermove", onMove);
       s.setSecond(null);
     };
   }, [state]);
 
-  /* On a touch screen the finger takes the cursor's place: a touch calls
-     a few particles under it, they follow it while it scrolls the page,
-     and a moment after it lifts they fly back. */
+  /* On a touch screen a small flock is always about, wandering over the
+     page. A finger on the glass draws it in: it swirls round the finger,
+     quickly, and follows it while it scrolls; when the finger lifts the
+     flock drifts off again from there. */
   useEffect(() => {
     const s = swarm.current;
     if (!s || state === "playing" || state === "paused") return;
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const finger: Point = { x: -100, y: -100, r: 30 };
-    const comet = { kind: "comet" as const, at: finger };
-    let leave = 0;
+    const finger: Point = { x: -100, y: -100, r: 0, on: false };
+    const flock: Formation = { kind: "flock", at: finger };
+    idle.current = { f: flock, share: 0.2 };
+    if (!menuOpen.current) s.setSecond(flock, 0.2);
     const onTouch = (e: TouchEvent) => {
       const p = e.touches[0];
       if (!p || menuOpen.current) return;
       finger.x = p.clientX;
       finger.y = p.clientY;
-      window.clearTimeout(leave);
-      if (e.type === "touchstart") s.setSecond(comet, 0.1);
+      finger.on = true;
     };
-    const onEnd = () => {
-      window.clearTimeout(leave);
-      leave = window.setTimeout(() => !menuOpen.current && s.setSecond(null), 650);
+    const onEnd = (e: TouchEvent) => {
+      if (!e.touches.length) finger.on = false;
     };
     window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("touchmove", onTouch, { passive: true });
     window.addEventListener("touchend", onEnd, { passive: true });
     window.addEventListener("touchcancel", onEnd, { passive: true });
     return () => {
-      window.clearTimeout(leave);
+      idle.current = null;
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("touchend", onEnd);
@@ -308,7 +389,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
       if (!s) return;
       const el = document.getElementById("nav-menu");
       if (open && el) s.setSecond({ kind: "trace", el, pad: 7 }, 0.34);
-      else s.setSecond(null);
+      else s.setSecond(idle.current?.f ?? null, idle.current?.share);
       /* The rest fade while it is open, so nothing crosses the menu. */
       s.setVisible(open ? 0 : rest().visible);
     };
@@ -371,7 +452,17 @@ export function TourProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ state, start }}>
       <canvas ref={backRef} aria-hidden className="pointer-events-none fixed inset-0 z-0 h-full w-full" />
-      <div className="tour-page relative z-[1]">{children}</div>
+      <div className="tour-page relative z-[1]">
+        {children}
+        {/* While the captions are up they cover the bottom of the screen:
+            room below the last section, so it can still be shown whole.
+            It closes slowly afterwards, so the page does not jump. */}
+        <div
+          aria-hidden
+          className="transition-[height] duration-700 ease-out"
+          style={{ height: live ? "clamp(180px, 28svh, 260px)" : 0 }}
+        />
+      </div>
       <canvas ref={frontRef} aria-hidden className="pointer-events-none fixed inset-0 z-[60] h-full w-full" />
 
       {live && (

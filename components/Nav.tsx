@@ -9,6 +9,11 @@ import { useAgentStatus } from "@/components/chat/parts";
 import { TalkingOrb } from "@/components/chat/TalkingOrb";
 import { ThemeToggle } from "@/components/theme";
 import { LogoMark } from "./Logo";
+import { roughEllipse } from "@/lib/sketch";
+
+/* The hand-drawn loop around a section in the sketch look, one per link
+   so no two are the same. */
+const LOOPS = [0, 1, 2, 3, 4].map((i) => roughEllipse(50, 20, 47, 16, 101 + i * 37, 1.12));
 
 /* The site's sections, in bar order. Each opens as a sheet over the chat. */
 const links = [
@@ -97,6 +102,9 @@ export function Nav({ agent = false }: { agent?: boolean }) {
                       <span>{l.label}</span>
                       <span aria-hidden>{l.label}</span>
                     </span>
+                    <svg aria-hidden focusable="false" viewBox="0 0 100 40" preserveAspectRatio="none" className="nav-loop">
+                      <path d={LOOPS[links.indexOf(l)]} pathLength={1} />
+                    </svg>
                   </Link>
                 </li>
               );
@@ -155,7 +163,7 @@ export function Nav({ agent = false }: { agent?: boolean }) {
                   }`}
                 >
                   <span className="font-serif text-[1.75rem] font-bold leading-none tracking-[-0.01em]">{l.label}</span>
-                  <span className="font-mono text-xs text-muted">0{i + 1}</span>
+                  <span className="nav-num font-mono text-xs text-muted">0{i + 1}</span>
                 </Link>
               </li>
             );

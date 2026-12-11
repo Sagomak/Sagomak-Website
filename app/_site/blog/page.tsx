@@ -81,7 +81,7 @@ function SeriesCard({ series }: { series: BlogSeries }) {
       href={seriesPath(series)}
       className={[
         "card-edge group block h-full rounded-[14px] px-6 py-5",
-        featured ? "bg-ink hover:bg-ink/90" : "bg-surface",
+        featured ? "series-featured bg-ink hover:bg-ink/90" : "bg-surface",
       ].join(" ")}
     >
       <span className="flex items-baseline justify-between gap-4">

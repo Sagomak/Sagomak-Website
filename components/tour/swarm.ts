@@ -20,9 +20,11 @@
  */
 
 /** A point the swarm can gather on; read every frame, so it can move. */
-export type Point = { x: number; y: number; r: number };
+export type Point = { x: number; y: number; r: number; on?: boolean };
 
-type Target = { els?: string; el?: Element; pad?: number };
+/* `lift` keeps the gesture above the page, header included: around the
+   menu button the far half of a ring would otherwise go behind the bar. */
+type Target = { els?: string; el?: Element; pad?: number; lift?: boolean };
 
 export type Formation =
   /** A breathing sphere filling the element, or centred on a point. `r`
@@ -32,6 +34,11 @@ export type Formation =
       into a comet: each particle follows where the point was a moment
       ago, so the tail retraces the exact path. */
   | { kind: "comet"; at: Point }
+  /** A loose flock that wanders about the screen on its own; while the
+      point is `on` (a finger on the glass) it is drawn to it and swirls
+      round it, quickly, and when the point lets go it wanders off again
+      from right there. */
+  | { kind: "flock"; at: Point }
   /** A tilted ring turning around the element. */
   | ({ kind: "orbit" } & Target)
   /** Arrows all around, pointing in and bobbing. */
@@ -82,6 +89,13 @@ export class Swarm {
   private group: Float32Array; // below `share`: the second group
   private shade: Uint8Array;
   private thin: Uint8Array;
+  /* How fine each particle is drawn, 0 to 1, easing towards its target:
+     a particle never jumps from dust to full size or back. */
+  private fine: Float32Array;
+  /* The flock's centre: on the finger while it touches, otherwise easing
+     back onto its wandering path. */
+  private fx = -1;
+  private fy = -1;
   private formation: Formation = { kind: "sphere", els: "#tour-orb" };
   private second: Formation | null = null;
   private mainSince = 0;
@@ -99,6 +113,10 @@ export class Swarm {
   private h = 0;
   private dpr = 1;
   private pulse = 0;
+  /* How loud Sagomak is speaking right now, 0 to 1, and where it is
+     heading: it opens quickly and settles a little slower, like a voice. */
+  private voice = 0;
+  private voiceGoal = 0;
   private scrollY: number | null = null;
   private reduced: boolean;
   private colors: [string, string] = ["232,160,32", "204,128,16"];
@@ -137,6 +155,7 @@ export class Swarm {
     this.group = new Float32Array(n);
     this.shade = new Uint8Array(n);
     this.thin = new Uint8Array(n);
+    this.fine = new Float32Array(n);
     const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < n; i++) {
       /* Fibonacci sphere: an even spread of directions. */
@@ -198,8 +217,14 @@ export class Swarm {
   }
 
   /** How much of the main group shows, 0 to 1; it gets there gradually. */
-  setVisible(v: number) {
+  setVisible(v: number, now = false) {
     this.visibleGoal = clamp(v, 0, 1);
+    if (now) this.visible = this.visibleGoal;
+  }
+
+  /** The loudness of the voice this frame, 0 to 1 (0 when silent). */
+  speak(level: number) {
+    this.voiceGoal = clamp(level, 0, 1);
   }
 
   /** A small burst, as a word is spoken. */
@@ -240,6 +265,7 @@ export class Swarm {
 
   private boxes(f: Formation): Box[] {
     if (f.kind === "comet") return [{ cx: f.at.x, cy: f.at.y, w: 0, h: 0 }];
+    if (f.kind === "flock") return [{ cx: this.fx, cy: this.fy, w: 0, h: 0 }];
     if (f.kind === "sphere" && f.at) return [{ cx: f.at.x, cy: f.at.y, w: 0, h: 0, r: f.at.r }];
     const out: Box[] = [];
     const add = (el: Element) => {
@@ -259,6 +285,26 @@ export class Swarm {
     const L = b.cx - b.w / 2;
     const T = b.cy - b.h / 2;
     switch (f.kind) {
+      case "flock": {
+        const a0 = this.phase[i];
+        if (f.at.on) {
+          /* Round the finger, close and quick, each at its own distance
+             and in its own plane: a swarm, not a ring. */
+          const a = a0 + t * this.speed[i] * 3.4;
+          const r = 20 + 48 * q + 7 * Math.sin(t * 3.1 + a0 * 2);
+          this.tx = b.cx + Math.cos(a) * r;
+          this.ty = b.cy + Math.sin(a) * r * (0.7 + 0.3 * Math.sin(a0 * 5));
+          this.tz = 170 + Math.sin(a) * 70;
+        } else {
+          /* A loose cloud, slowly turning and breathing as it drifts. */
+          const a = a0 + t * this.speed[i] * 0.55;
+          const r = 18 + 58 * q;
+          this.tx = b.cx + Math.cos(a) * r + 14 * Math.sin(t * 0.8 + a0 * 3);
+          this.ty = b.cy + Math.sin(a) * r * 0.75 + 12 * Math.cos(t * 0.7 + a0 * 2);
+          this.tz = 160 + Math.cos(a) * 80;
+        }
+        return;
+      }
       case "comet":
         this.tx = b.cx;
         this.ty = b.cy;
@@ -269,12 +315,19 @@ export class Swarm {
         const x0 = this.ux[i];
         const y0 = this.uy[i];
         const z0 = this.uz[i];
-        /* Breathing: slow waves over the surface, bigger while speaking. */
+        /* Breathing: slow waves over the surface. While it speaks the
+           voice runs through it: the sphere swells with each syllable and
+           ripples spread from its middle outwards, quick on loud sounds. */
+        const v = this.voice;
         const wave =
           1 +
           0.06 * Math.sin(y0 * 4 + t * 1.6 + this.phase[i] * 0.2) +
           0.05 * Math.sin(x0 * 3 - t * 1.1) +
-          0.1 * this.pulse * Math.sin(this.phase[i] + t * 9);
+          0.1 * this.pulse * Math.sin(this.phase[i] + t * 9) +
+          v * (0.2 + 0.26 * Math.sin(Math.abs(y0) * 7 - t * 13) + 0.12 * Math.sin(x0 * 5 + z0 * 4 + t * 9) + 0.1 * band) +
+          /* On the loudest sounds a few particles spring well out of the
+             surface, like sparks, and fall back as the voice drops. */
+          (this.q[i] > 0.82 ? 0.55 * v * v * (0.5 + 0.5 * Math.sin(this.phase[i] * 3 + t * 6)) : 0);
         /* The sphere turns slowly about a tilted axis. */
         const ry = t * 0.32;
         const x1 = x0 * Math.cos(ry) + z0 * Math.sin(ry);
@@ -291,7 +344,7 @@ export class Swarm {
         const pad = f.pad ?? 26;
         const a = this.phase[i] + t * this.speed[i];
         /* Small elements get a tight ring, big ones a wide one. */
-        const spread = Math.min(14, 4 + b.h * 0.12) + 10 * this.pulse;
+        const spread = Math.min(14, 4 + b.h * 0.12) + 10 * this.pulse + 26 * this.voice;
         const open = 1 + 0.5 * (1 - ease(since / 0.8));
         const rx = (b.w / 2 + pad + band * spread) * open;
         const rr = (b.h / 2 + pad * 0.8 + band * spread * 0.7) * open;
@@ -299,7 +352,7 @@ export class Swarm {
         this.tx = b.cx + Math.cos(a) * rx;
         /* The ring's lower half is nearer than its upper half. */
         this.ty = b.cy + Math.sin(a) * rr + Math.sin(t * 2.1 + i) * Math.min(3, b.h * 0.05);
-        this.tz = Math.sin(a) * depth + Math.cos(t * 1.3 + this.phase[i]) * 18;
+        this.tz = Math.sin(a) * depth + Math.cos(t * 1.3 + this.phase[i]) * 18 + (f.lift ? 260 : 0);
         return;
       }
       case "arrows": {
@@ -317,7 +370,7 @@ export class Swarm {
         const dl = Math.hypot(dx, dy) || 1;
         dx /= dl;
         dy /= dl;
-        const size = clamp(Math.min(b.w, b.h) * 0.16, 9, 24) * (1 + 0.25 * this.pulse);
+        const size = clamp(Math.min(b.w, b.h) * 0.16, 9, 24) * (1 + 0.25 * this.pulse + 0.7 * this.voice);
         let bx: number;
         let by: number;
         if (q < 0.56) {
@@ -339,7 +392,7 @@ export class Swarm {
       }
       case "brackets": {
         /* Four corners that close in like a camera finding focus. */
-        const gap = (f.pad ?? 10) + 3 * Math.sin(t * 3 + bi) + 70 * (1 - ease(since / 0.7));
+        const gap = (f.pad ?? 10) + 3 * Math.sin(t * 3 + bi) + 70 * (1 - ease(since / 0.7)) + 18 * this.voice;
         if (q < 0.8) {
           const c = sub % 4;
           const sx = c & 1 ? 1 : -1;
@@ -375,7 +428,7 @@ export class Swarm {
           const at = Math.min(s, drawn);
           const x = L + at * b.w;
           this.tx = x + (s > drawn ? band * 6 : 0);
-          this.ty = y0 + Math.sin(at * 14 - t * 2.4) * 4 + band * (s > drawn ? 6 : 1.6);
+          this.ty = y0 + Math.sin(at * 14 - t * 2.4) * (4 + 14 * this.voice) + band * (s > drawn ? 6 : 1.6 + 10 * this.voice);
         } else {
           /* A small cloud hovering at the pen tip, then along the line. */
           const s = (q - 0.82) / 0.18;
@@ -416,7 +469,7 @@ export class Swarm {
           x = x0;
           y = y0 + H - d;
         }
-        const spread = 0.8 + q * 4;
+        const spread = 0.8 + q * 4 + 16 * this.voice * q;
         this.tx = x + band * spread;
         this.ty = y + Math.sin(this.phase[i]) * spread;
         /* Always in front of the card, the head nearest. */
@@ -448,14 +501,37 @@ export class Swarm {
     this.mainSince += dt;
     this.secondSince += dt;
     this.pulse *= Math.exp(-dt * 3.2);
+    const dvo = this.voiceGoal - this.voice;
+    this.voice += dvo * (1 - Math.exp(-dt * (dvo > 0 ? 28 : 9)));
     const dv = this.visibleGoal - this.visible;
     this.visible += Math.sign(dv) * Math.min(Math.abs(dv), dt * 1.4);
     const t = this.t;
     const n = this.n;
     const { px, py, pz, vx, vy, vz } = this;
     const mainF = this.formation;
-    const mainB = this.boxes(mainF);
     const secF = this.second;
+    /* The flock's centre. While touched it sits on the finger; once let go
+       it eases back onto a slow wandering path, from where it was, so
+       nothing jumps. The path stays clear of the bar at the top. */
+    if (secF && secF.kind === "flock") {
+      const { w, h } = this;
+      const px0 = w * (0.5 + 0.3 * Math.sin(t * 0.11) + 0.08 * Math.sin(t * 0.29 + 1.3));
+      const py0 = h * (0.52 + 0.26 * Math.sin(t * 0.083 + 0.7) + 0.06 * Math.sin(t * 0.23));
+      if (this.fx < 0) {
+        this.fx = px0;
+        this.fy = py0;
+      }
+      if (secF.at.on) {
+        this.fx = secF.at.x;
+        this.fy = secF.at.y;
+      } else {
+        const e = 1 - Math.exp(-dt * 0.6);
+        this.fx += (px0 - this.fx) * e;
+        this.fy += (py0 - this.fy) * e;
+      }
+    }
+
+    const mainB = this.boxes(mainF);
     const secB = secF ? this.boxes(secF) : [];
 
     /* The comet's trail: record the point, then sample where it was at
@@ -476,7 +552,10 @@ export class Swarm {
       const boxes = second ? secB : mainB;
       /* Fine dust for the small spheres (the cursor's, the one resting on
          the menu button), so they read as a halo and not a blob. */
-      this.thin[i] = (second && f.kind === "comet") || (f.kind === "sphere" && f.lift) ? 1 : 0;
+      this.thin[i] =
+        (second && (f.kind === "comet" || f.kind === "flock")) || ("lift" in f && f.lift) ? 1 : 0;
+      /* Gradual, except on the first frame: nothing to blend from yet. */
+      this.fine[i] = this.placed ? this.fine[i] + (this.thin[i] - this.fine[i]) * Math.min(1, dt * 2.5) : this.thin[i];
 
       if (f.kind === "comet" && this.placed && !this.reduced) {
         /* Its place on a small turning sphere, like the big one... */
@@ -535,7 +614,12 @@ export class Swarm {
          paths so the swarm never flies in straight lines. Strong while
          travelling, faint once in place: the shape stays crisp, the
          flight stays wild. */
-      const k = second ? this.k[i] * 2.2 : this.k[i];
+      /* The flock is lazy while it wanders and quick round a finger. */
+      const k = !second
+        ? this.k[i]
+        : f.kind === "flock"
+          ? this.k[i] * (f.at.on ? 3.4 : 1.3)
+          : this.k[i] * 2.2;
       const c = 2 * Math.sqrt(k) * 0.62;
       const s = this.phase[i];
       const nx = Math.sin(py[i] * 0.012 + t * 1.3 + s) + Math.sin(pz[i] * 0.02 + t * 0.7);
@@ -578,16 +662,13 @@ export class Swarm {
       const z = pz[i];
       let size: number;
       let level: number;
-      if (this.thin[i]) {
-        /* The little sphere on the cursor: fine dust, not a blob. */
-        size = 1.1;
-        level = 3;
-      } else {
-        /* Nearer: bigger and brighter. */
-        const near = Math.max(0, Math.min(1, (z + 260) / 520));
-        size = 0.9 + near * 1.6;
-        level = Math.min(LEVELS - 1, Math.floor(near * LEVELS));
-      }
+      /* Nearer: bigger and brighter. The small groups (cursor, finger,
+         the halo on the menu button) are fine dust instead, and a particle
+         passing from one to the other changes size gradually. */
+      const near = Math.max(0, Math.min(1, (z + 260) / 520));
+      const f = this.fine[i];
+      size = (0.9 + near * 1.6) * (1 - f) + 1.15 * f;
+      level = Math.round(Math.min(LEVELS - 1, Math.floor(near * LEVELS)) * (1 - f) + 3 * f);
       const j = ((z > 0 ? 2 : 0) + this.shade[i]) * LEVELS + level;
       paths[j].rect(x - size / 2, y - size / 2, size, size);
     }

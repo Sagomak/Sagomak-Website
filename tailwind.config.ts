@@ -61,6 +61,8 @@ const config: Config = {
         display: ["var(--font-serif)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "Menlo", "monospace"],
+        hand: ["var(--font-hand)", "var(--font-script)", "cursive"],
+        script: ["var(--font-script)", "cursive"],
       },
       letterSpacing: {
         wordmark: "-0.015em",

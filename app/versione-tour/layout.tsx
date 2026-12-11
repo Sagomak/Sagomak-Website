@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function TourLayout({ children }: { children: React.ReactNode }) {
-  return <SiteShell trail={false}>{children}</SiteShell>;
+  return <SiteShell trail={false} look="sketch">{children}</SiteShell>;
 }

@@ -1,8 +1,9 @@
-import Image from "next/image";
 import Link from "@/components/VLink";
 
 import { suitePath, suites } from "@/lib/products";
 import { Reveal } from "./Reveal";
+import { SuiteSketch } from "./SuiteSketch";
+import { HandNote } from "./sketch/Hand";
 import { ArrowCircle } from "./ui/ArrowCircle";
 
 /**
@@ -27,7 +28,7 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
               </Heading>
             </div>
           </div>
-          <p className="-mt-6 mb-8 max-w-2xl text-base leading-relaxed text-muted sm:mb-12 sm:text-lg">
+          <p className="-mt-6 mb-6 max-w-2xl text-[0.95rem] leading-relaxed text-muted sm:mb-12 sm:text-lg">
             Each suite is a family of focused iPhone apps, linked by a shared
             point of view and made to last beyond a single moment.
           </p>
@@ -44,42 +45,45 @@ export function SuiteCards({ as: Heading = "h2" }: { as?: "h1" | "h2" }) {
               <Reveal key={suite.id} delay={index * 80} className="h-full">
                 <Link
                   href={suitePath(suite)}
-                  className="card-ink group flex h-full flex-col p-4 sm:p-6"
+                  data-sketch="folder"
+                  className="card-ink group relative flex h-full flex-col p-3.5 sm:p-6"
                   aria-label={`${suite.name}: ${suite.description} ${count} ${count === 1 ? "app" : "apps"}.`}
                 >
-                  <h3 className="font-serif text-lg font-semibold leading-tight text-ink sm:text-2xl">
+                  {/* Written on the folder's tab in the sketch look. */}
+                  <span aria-hidden className="folder-tab-label">
+                    suite {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="font-serif text-[0.95rem] font-semibold leading-tight text-ink sm:text-2xl">
                     {suite.name}
                   </h3>
 
-                  {/* Hand-drawn sketch for the suite: navy ink contour,
-                      amber nodes. Decorative; the name and line say it. */}
-                  <Image
-                    src={`/illustrations/suite-${suite.id}.svg`}
-                    alt=""
-                    width={240}
-                    height={160}
-                    className="mx-auto mt-3 h-[60px] w-auto sm:mt-4 sm:h-auto sm:w-full dark:hidden"
-                  />
-                  {/* The same sketch in parchment ink for the dark theme. */}
-                  <Image
-                    src={`/illustrations/suite-${suite.id}-dark.svg`}
-                    alt=""
-                    width={240}
-                    height={160}
-                    className="mx-auto mt-3 hidden h-[60px] w-auto sm:mt-4 sm:h-auto sm:w-full dark:block"
+                  <SuiteSketch
+                    id={suite.id}
+                    className="mb-1 mr-7 mt-3 h-[46px] w-auto self-center sm:mx-auto sm:mt-4 sm:h-auto sm:w-full"
                   />
 
                   <p className="mt-5 hidden flex-grow text-[0.9375rem] leading-relaxed text-muted sm:block">
                     {suite.description}
                   </p>
 
-                  <div className="mt-auto flex items-center justify-end border-t border-rule pt-2.5 max-sm:mt-3 sm:mt-6 sm:justify-between sm:pt-4">
-                    <span className="hidden font-mono text-xs text-muted sm:inline">Sagomak</span>
-                    <span className="inline-flex items-center gap-2 text-sm font-medium text-amber-deep sm:text-[0.9375rem]">
+                  {/* From a tablet up: the studio line and the way in. With a
+                      mouse, in the sketch look, the link gives way to the
+                      handwritten note, which only appears on hover. */}
+                  <div className="mt-6 hidden min-h-[2.75rem] items-center justify-between border-t border-rule pt-4 sm:flex">
+                    <span className="font-mono text-xs text-muted">Sagomak</span>
+                    <span className="suite-explore inline-flex items-center gap-2 text-[0.9375rem] font-medium text-amber-deep">
                       Explore
                       <ArrowCircle className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
                     </span>
+                    <HandNote arrow className="rotate-[-3deg] text-xl">
+                      explore
+                    </HandNote>
                   </div>
+
+                  {/* On a phone, a small way in at the corner. */}
+                  <span aria-hidden className="absolute bottom-3 right-3 scale-90 text-amber-deep sm:hidden">
+                    <ArrowCircle />
+                  </span>
                 </Link>
               </Reveal>
             );

@@ -35,3 +35,25 @@ export const mono = localFont({
   variable: "--font-mono",
   display: "swap",
 });
+
+/* Handwriting, for notes in the margin, drawn labels and the words that
+   appear when a card is hovered. Excalifont is Excalidraw's hand (SIL OFL
+   1.1, from github.com/excalidraw/excalidraw), in its Latin subsets. */
+export const hand = localFont({
+  src: [{ path: "./fonts/excalifont-latin-400-normal.woff2", weight: "400", style: "normal" }],
+  variable: "--font-hand",
+  display: "swap",
+  fallback: ["Caveat", "Comic Sans MS", "cursive"],
+});
+
+/* A finer, more calligraphic hand for longer handwritten lines and
+   signatures (SIL OFL 1.1, Fontsource). */
+export const script = localFont({
+  src: [
+    { path: "./fonts/caveat-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/caveat-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/caveat-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-script",
+  display: "swap",
+});

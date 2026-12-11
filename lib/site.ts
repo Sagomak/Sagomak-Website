@@ -74,3 +74,25 @@ export const BLOG_INDEXABLE = true;
 export const blogRobots: Metadata["robots"] = BLOG_INDEXABLE
   ? undefined
   : { index: false, follow: false };
+
+/**
+ * Where to follow the studio. Only LinkedIn is real today; the others are
+ * placeholders until the accounts exist (`todo: true` draws them as such
+ * and TODO-CONTENUTI.md lists them). Set `href` and drop `todo` to make
+ * one live.
+ */
+export const SOCIAL_LINKS: { label: string; href: string; todo?: boolean }[] = [
+  { label: "LinkedIn", href: LINKEDIN_URL },
+  { label: "Instagram", href: "#", todo: true },
+  { label: "X", href: "#", todo: true },
+  { label: "YouTube", href: "#", todo: true },
+  { label: "TikTok", href: "#", todo: true },
+];
+
+/** The studio's App Store developer page. Placeholder until it is known. */
+export const APP_STORE_DEVELOPER_URL: string | undefined = undefined;
+
+/* Extra addresses for the contact page. Placeholders: the mailboxes may
+   not exist yet (see TODO-CONTENUTI.md). */
+export const PRESS_EMAIL = "press@sagomak.com";
+export const SUPPORT_EMAIL = "support@sagomak.com";
