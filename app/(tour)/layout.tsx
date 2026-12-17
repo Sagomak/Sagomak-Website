@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { SiteShell } from "@/components/SiteShell";
 import { SITE_NAME, SITE_URL, STUDIO_DESCRIPTION } from "@/lib/site";
 
-/* The public front page, sagomak.com: the holding page as it was. */
+/* The public site, sagomak.com: Sagomak gives a short spoken tour, as a
+   swarm that moves over the page; otherwise a classic site drawn by hand.
+   It began as the concept at /versione-tour, which now sends here (see
+   next.config.ts). The frame (nav, main) is in (site)/layout.tsx. */
 export const metadata: Metadata = {
   title: "Sagomak: Human-to-machine interaction software",
   /* The studio mantra, also what link previews show under the title. */
@@ -13,14 +16,10 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
   },
-  /* Every route now has a generated 1200x630, so the large card is the right
-     default rather than something posts opt into. */
-  twitter: {
-    card: "summary_large_image",
-  },
+  twitter: { card: "summary_large_image" },
   metadataBase: new URL(SITE_URL),
 };
 
-export default function FacadeLayout({ children }: { children: React.ReactNode }) {
-  return <SiteShell>{children}</SiteShell>;
+export default function SiteLayout({ children }: { children: React.ReactNode }) {
+  return <SiteShell trail={false} look="sketch">{children}</SiteShell>;
 }

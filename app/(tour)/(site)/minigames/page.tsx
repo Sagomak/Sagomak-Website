@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "@/components/VLink";
 import { HandNote, Mark } from "@/components/sketch/Hand";
 import { PageHero } from "@/components/tour/PageHero";
-import { hidden } from "@/lib/version-meta";
 
-export const metadata: Metadata = hidden({
+export const metadata: Metadata = {
+  alternates: { canonical: "/minigames" },
   title: "Minigames | Sagomak",
   description: "Small games from the Sagomak studio, playable in the browser.",
-});
+};
 
 /* Three empty slots on the drawing board. No game exists yet: the titles
    are left as sketches on purpose (TODO-CONTENUTI.md). */

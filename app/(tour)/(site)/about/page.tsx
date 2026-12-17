@@ -5,24 +5,23 @@ import { PageHero } from "@/components/tour/PageHero";
 import { CharacterSelect, type Character } from "@/components/tour/CharacterSelect";
 import { SimpleAppLoop } from "@/components/tour/SimpleAppLoop";
 import { suites } from "@/lib/products";
-import { hidden } from "@/lib/version-meta";
 
-export const metadata: Metadata = hidden({
+export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About | Sagomak",
   description:
     "Sagomak is a studio of five people, developing the next generation of human-to-machine interaction software.",
-});
+};
 
-/* The five founders. Only the initials are known for sure; names and
-   the playful powers and stats are placeholders until the studio
-   provides them (see TODO-CONTENUTI.md). */
-const TEAM: Character[] = [
-  { initials: "LF", name: "Leonardo Ferhati", power: "Turns napkins into apps", stats: [["ideas", 5], ["coffee", 4], ["patience", 3]] },
-  { initials: "DF", name: "", power: "Hears what you did not say", stats: [["ideas", 4], ["coffee", 3], ["patience", 5]] },
-  { initials: "LC", name: "", power: "Removes one more button", stats: [["ideas", 3], ["coffee", 5], ["patience", 4]] },
-  { initials: "GR", name: "", power: "Fixes it before you notice", stats: [["ideas", 4], ["coffee", 5], ["patience", 2]] },
-  { initials: "LB", name: "", power: "Makes the machine polite", stats: [["ideas", 3], ["coffee", 2], ["patience", 5]] },
-];
+/* The five founders, all shown the same way for now: initials only,
+   until the studio decides what each card should say
+   (TODO-CONTENUTI.md). */
+const TEAM: Character[] = ["LF", "DF", "LC", "GR", "LB"].map((initials) => ({
+  initials,
+  name: "",
+  power: "",
+  stats: [],
+}));
 
 /* How an app comes to be, in the studio's own order. */
 const STEPS = [

@@ -11,3 +11,9 @@ export function hidden(m: Metadata): Metadata {
 export function hiddenGen<A extends unknown[]>(gen: (...a: A) => Promise<Metadata>) {
   return async (...a: A) => hidden(await gen(...a));
 }
+
+/* Pages of the public site that stay reachable but out of search results
+   (legal and company details). */
+export function noindex(m: Metadata): Metadata {
+  return { ...m, robots: { index: false, follow: true } };
+}

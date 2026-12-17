@@ -92,7 +92,8 @@ export const SOCIAL_LINKS: { label: string; href: string; todo?: boolean }[] = [
 /** The studio's App Store developer page. Placeholder until it is known. */
 export const APP_STORE_DEVELOPER_URL: string | undefined = undefined;
 
-/* Extra addresses for the contact page. Placeholders: the mailboxes may
-   not exist yet (see TODO-CONTENUTI.md). */
-export const PRESS_EMAIL = "press@sagomak.com";
-export const SUPPORT_EMAIL = "support@sagomak.com";
+/* Extra addresses for the contact page. Until press@ and support@ are
+   confirmed to exist (TODO-CONTENUTI.md), both point at the main inbox so
+   no message bounces. */
+export const PRESS_EMAIL = CONTACT_EMAIL;
+export const SUPPORT_EMAIL = CONTACT_EMAIL;

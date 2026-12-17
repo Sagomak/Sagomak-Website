@@ -15,7 +15,7 @@ export default function VLink({ href, ...rest }: ComponentProps<typeof Link>) {
   return <Link href={to} {...rest} />;
 }
 
-/** The current path inside the version: "/blog" on "/versione-tour/blog". */
+/** The current path inside the version: "/blog" on "/versione-agente/blog". */
 export function useSitePath() {
   return stripBase(usePathname() ?? "/");
 }

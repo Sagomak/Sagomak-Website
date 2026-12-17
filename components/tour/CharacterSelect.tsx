@@ -55,7 +55,8 @@ export function CharacterSelect({ cast }: { cast: Character[] }) {
                 <span className="label-mono !text-[10px]">founder</span>
               </div>
               <p className="mt-1 font-serif text-2xl font-bold leading-tight text-ink">{c.name || `“${c.initials}”`}</p>
-              <p className="mt-1 font-hand text-lg leading-snug text-[color:var(--sk-note)]">{c.power}</p>
+              {c.power && <p className="mt-1 font-hand text-lg leading-snug text-[color:var(--sk-note)]">{c.power}</p>}
+              {c.stats.length > 0 && (
               <dl className="mt-4 grid gap-2 text-xs text-muted">
                 {c.stats.map(([k, v]) => (
                   <div key={k} className="flex items-center gap-3">
@@ -68,6 +69,7 @@ export function CharacterSelect({ cast }: { cast: Character[] }) {
                   </div>
                 ))}
               </dl>
+              )}
             </div>
           </>
         ) : (

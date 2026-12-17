@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { LegalDoc } from "@/components/tour/LegalDoc";
-import { hidden } from "@/lib/version-meta";
+import { noindex } from "@/lib/version-meta";
 
-export const metadata: Metadata = hidden({ title: "Terms of Use | Sagomak" });
+export const metadata: Metadata = noindex({ title: "Terms of Use | Sagomak" });
 
 /* Structure only: these are commitments only the studio can make
    (TODO-CONTENUTI.md). */

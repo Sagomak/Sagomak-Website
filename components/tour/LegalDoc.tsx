@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { PageHero } from "@/components/tour/PageHero";
 
@@ -29,6 +30,9 @@ export function LegalDoc({
   updated?: string;
   sections: LegalSection[];
 }) {
+  /* A page still missing its wording is not published: it answers 404
+     until every section has its text, and the footer leaves it out. */
+  if (sections.some((s) => !s.body)) notFound();
   return (
     <main className="relative z-10">
       <div id="main" tabIndex={-1} className="outline-none" />

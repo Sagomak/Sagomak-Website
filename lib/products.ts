@@ -110,15 +110,6 @@ export const suites: Suite[] = [
     description: "Apps for the moments you make your own.",
     products: [
       {
-        name: "MyMoodLab",
-        slug: "mymoodlab",
-        tagline: "Mood scores and honest AI feedback.",
-        status: "AVAILABLE",
-        appStoreId: "6758580161",
-        iconSrc: "/icon-MyMoodLab.png",
-        siteUrl: "https://mymoodlab.myellelab.com",
-      },
-      {
         name: "MyYahtzee",
         slug: "myyahtzee",
         tagline: "Yahtzee with friends, no paper needed.",

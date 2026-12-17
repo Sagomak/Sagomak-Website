@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "@/components/VLink";
 import { PostGrid } from "@/components/PostCard";
 import { SuiteCards } from "@/components/SuiteCards";
@@ -5,6 +6,8 @@ import { HandArrow, HandNote, Mark } from "@/components/sketch/Hand";
 import { AppSlider } from "@/components/tour/AppSlider";
 import { TourStart } from "@/components/tour/TourProvider";
 import { getLatestPosts } from "@/lib/posts";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const PILLARS = [
   { title: "A new interaction", text: "Software that follows how people think, instead of asking them to learn it." },

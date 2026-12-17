@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { LegalDoc } from "@/components/tour/LegalDoc";
-import { hidden } from "@/lib/version-meta";
+import { noindex } from "@/lib/version-meta";
 
-export const metadata: Metadata = hidden({ title: "Privacy Policy | Sagomak" });
+export const metadata: Metadata = noindex({ title: "Privacy Policy | Sagomak" });
 
 /* Structure only: the wording depends on what each app actually collects,
    which is not knowable from this repository (TODO-CONTENUTI.md). */
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           id: "collect",
           title: "What each app collects",
           todo: [
-            "per app: MyGrowth, MyVisionLab, MyDarkMotivation, MyLooper, MyTwinLens, MyMoodLab, MyYahtzee, MySellingMate and the others",
+            "per app: MyGrowth, MyVisionLab, MyDarkMotivation, MyLooper, MyTwinLens, MyYahtzee, MySellingMate and the others",
             "what stays on the device and what, if anything, leaves it",
           ],
         },

@@ -1,18 +1,19 @@
 /**
- * The site is served in several versions side by side: the public front
- * page on "/" and each concept under its own prefix ("/versione-agente",
- * "/versione-tour"). A version's pages link only within that version, so
- * internal hrefs are written without the prefix and get it added here.
+ * The site is served in more than one version side by side: the public
+ * site on "/" (once the tour concept) and each remaining concept under its
+ * own prefix ("/versione-agente"). A version's pages link only within that
+ * version, so internal hrefs are written without the prefix and get it
+ * added here.
  */
-export const VERSIONS = ["versione-agente", "versione-tour"] as const;
+export const VERSIONS = ["versione-agente"] as const;
 
-/** "/versione-tour" for any path inside that version, "" outside. */
+/** "/versione-agente" for any path inside that version, "" outside. */
 export function versionBase(pathname: string) {
   const first = pathname.split("/")[1] ?? "";
   return (VERSIONS as readonly string[]).includes(first) ? `/${first}` : "";
 }
 
-/** The path inside the version: "/versione-tour/blog" gives "/blog". */
+/** The path inside the version: "/versione-agente/blog" gives "/blog". */
 export function stripBase(pathname: string) {
   const base = versionBase(pathname);
   if (!base) return pathname;

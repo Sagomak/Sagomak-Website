@@ -13,12 +13,10 @@ const STUDIO = [
   { href: "/contact", label: "Contact" },
 ];
 
-const LEGAL = [
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms of use" },
-  { href: "/cookies", label: "Cookies" },
-  { href: "/company", label: "Company details" },
-];
+/* Only the legal pages that are written. Privacy, Terms of use and
+   Company details join this list once their text exists (until then
+   their routes answer 404, see components/tour/LegalDoc.tsx). */
+const LEGAL = [{ href: "/cookies", label: "Cookies" }];
 
 const LINK =
   "inline-flex min-h-11 items-center text-[0.9375rem] text-ink-600 transition-colors hover:text-amber-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber md:min-h-9";
@@ -119,7 +117,7 @@ export function SiteFooter() {
                 Follow
               </h2>
               <ul className="mt-2">
-                {SOCIAL_LINKS.map((s) => (
+                {SOCIAL_LINKS.filter((s) => !s.todo).map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}

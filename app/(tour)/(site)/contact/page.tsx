@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { HandNote, Mark } from "@/components/sketch/Hand";
 import { PageHero } from "@/components/tour/PageHero";
 import { CONTACT_EMAIL, PRESS_EMAIL, SOCIAL_LINKS, SUPPORT_EMAIL } from "@/lib/site";
-import { hidden } from "@/lib/version-meta";
 
-export const metadata: Metadata = hidden({
+export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact | Sagomak",
   description: "Write to the Sagomak studio: general questions, press, and help with our apps.",
-});
+};
 
 /* The three ways in. Press and support addresses are placeholders until
    those mailboxes exist (TODO-CONTENUTI.md). */
@@ -84,7 +84,7 @@ export default function ContactPage() {
           </div>
         </div>
         <ul className="flex flex-wrap gap-3">
-          {SOCIAL_LINKS.map((s) => (
+          {SOCIAL_LINKS.filter((s) => !s.todo).map((s) => (
             <li key={s.label}>
               {s.todo ? (
                 <span

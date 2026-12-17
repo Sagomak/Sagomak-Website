@@ -6,7 +6,7 @@ import { LegalPage } from "@/components/LegalPage";
 
   Checklist for this page:
     - what each app collects (per app: MyGrowth, MyVisionLab, MyDarkMotivation,
-      MyLooper, MyTwinLens, MyMoodLab, MyYahtzee, MySellingMate)
+      MyLooper, MyTwinLens, MyYahtzee, MySellingMate)
     - where that data is stored, and whether it ever leaves the device
     - third-party SDKs in use (RevenueCat, analytics, crash reporting) and what
       each one receives

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { LegalDoc } from "@/components/tour/LegalDoc";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { hidden } from "@/lib/version-meta";
+import { noindex } from "@/lib/version-meta";
 
-export const metadata: Metadata = hidden({ title: "Company Details | Sagomak" });
+export const metadata: Metadata = noindex({ title: "Company Details | Sagomak" });
 
 /* Only the contact address is known. Stating a registration that does not
    exist would be a false claim (TODO-CONTENUTI.md). */

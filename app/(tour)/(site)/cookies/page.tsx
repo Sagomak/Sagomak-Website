@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { LegalDoc } from "@/components/tour/LegalDoc";
-import { hidden } from "@/lib/version-meta";
+import { noindex } from "@/lib/version-meta";
 
-export const metadata: Metadata = hidden({ title: "Cookies | Sagomak" });
+export const metadata: Metadata = noindex({ title: "Cookies | Sagomak" });
 
 /* What the site actually stores, from the code: the theme choice in
    localStorage, and Vercel Web Analytics, which sets no cookies. To be
@@ -10,6 +10,7 @@ export const metadata: Metadata = hidden({ title: "Cookies | Sagomak" });
 export default function CookiesPage() {
   return (
     <LegalDoc
+      updated="17 December 2026"
       eyebrow="legal"
       title="Cookies"
       lede="What this website stores on your device, and why there is no cookie banner."
@@ -41,7 +42,6 @@ export default function CookiesPage() {
             </ul>
           ),
         },
-        { id: "review", title: "Review", todo: ["confirm with the studio before publishing", "date of the last review"] },
       ]}
     />
   );
